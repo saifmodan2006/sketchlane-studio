@@ -1,0 +1,43 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+*.tmp
+
+# Local exports and test designs (keep the repository source-only)
+exports/
+*.sketchlane.json
+design-export*.json
+design-export*.svg
+design-export*.png
+
+# Node / tooling, if a contributor experiments locally
+# (the project itself has no build step and no dependencies)
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.cache/
+dist/
+build/
+
+# Environment and secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Archives
+*.zip
+*.tar.gz

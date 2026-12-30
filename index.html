@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sketchlane Studio — local-first open-source design editor</title>
+<meta name="description" content="Sketchlane Studio is a lightweight, local-first, open-source design editor that runs entirely in your browser. No account, no upload, no build step.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111827'/%3E%3Crect x='6' y='6' width='13' height='13' rx='3' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='21' r='6' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111827"/><rect x="6" y="6" width="13" height="13" rx="3" fill="#38bdf8"/><circle cx="21" cy="21" r="6" fill="#f59e0b"/></svg>
+    <div>
+      <strong>Sketchlane Studio</strong>
+      <span id="save-state">Local-first · autosaved</span>
+    </div>
+  </div>
+  <input id="doc-name" type="text" value="Untitled design" aria-label="Document name" spellcheck="false">
+  <div class="top-actions">
+    <select id="template-select" aria-label="Load a template">
+      <option value="">Templates…</option>
+      <option value="mobile">Mobile app screen</option>
+      <option value="landing">Landing page hero</option>
+      <option value="instagram">Instagram post</option>
+      <option value="blank">Blank canvas</option>
+    </select>
+    <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+    <button id="btn-import">Import JSON</button>
+    <input id="file-import" type="file" accept=".json,application/json" hidden>
+    <div class="export-group" role="group" aria-label="Export">
+      <button id="btn-export-json" title="Export design JSON (Ctrl+S)">JSON</button>
+      <button id="btn-export-svg">SVG</button>
+      <button id="btn-export-png">PNG</button>
+    </div>
+  </div>
+</header>
+
+<main id="layout">
+  <nav id="toolbar" aria-label="Tools">
+    <button data-tool="select" class="tool active" title="Select / move (V)"><span>↖</span>Select</button>
+    <button data-tool="hand" class="tool" title="Pan canvas (H or hold Space)"><span>✋</span>Pan</button>
+    <button data-tool="frame" class="tool" title="Frame (F)"><span>▭</span>Frame</button>
+    <button data-tool="rect" class="tool" title="Rectangle (R)"><span>■</span>Rect</button>
+    <button data-tool="circle" class="tool" title="Circle / ellipse (O)"><span>●</span>Circle</button>
+    <button data-tool="line" class="tool" title="Line (L)"><span>╱</span>Line</button>
+    <button data-tool="text" class="tool" title="Text (T)"><span>T</span>Text</button>
+    <div class="toolbar-foot">
+      <button id="btn-zoom-out" title="Zoom out">−</button>
+      <span id="zoom-label">100%</span>
+      <button id="btn-zoom-in" title="Zoom in">+</button>
+      <button id="btn-fit" title="Fit design to screen">Fit</button>
+    </div>
+  </nav>
+
+  <section id="viewport" aria-label="Design canvas">
+    <div id="world"></div>
+    <div id="hint">Drag to draw · Scroll to zoom · Hold Space to pan · Double-click text to edit</div>
+  </section>
+
+  <aside id="sidebar">
+    <section class="panel" id="layers-panel">
+      <h2>Layers</h2>
+      <ul id="layers"></ul>
+    </section>
+    <section class="panel" id="props-panel">
+      <h2>Properties</h2>
+      <p id="no-selection">Select an element, or pick a tool and drag on the canvas to create one.</p>
+      <div id="props" hidden>
+        <label class="wide">Name <input id="p-name" type="text"></label>
+        <div class="grid2">
+          <label>X <input id="p-x" type="number" step="1"></label>
+          <label>Y <input id="p-y" type="number" step="1"></label>
+          <label>Width <input id="p-w" type="number" step="1" min="1"></label>
+          <label>Height <input id="p-h" type="number" step="1" min="1"></label>
+        </div>
+        <div class="grid2">
+          <label>Fill <span class="color-row"><input id="p-fill" type="color"><input id="p-fill-text" type="text" spellcheck="false"></span></label>
+          <label>Stroke <span class="color-row"><input id="p-stroke" type="color"><input id="p-stroke-text" type="text" spellcheck="false"></span></label>
+        </div>
+        <div class="grid2">
+          <label>Stroke width <input id="p-stroke-width" type="number" min="0" max="40" step="1"></label>
+          <label>Corner radius <input id="p-radius" type="number" min="0" max="200" step="1"></label>
+        </div>
+        <label class="wide">Opacity <span class="range-row"><input id="p-opacity" type="range" min="0" max="100" step="1"><output id="p-opacity-out">100%</output></span></label>
+        <div id="text-props">
+          <label class="wide">Text <textarea id="p-text" rows="3"></textarea></label>
+          <div class="grid2">
+            <label>Font size <input id="p-font-size" type="number" min="6" max="240" step="1"></label>
+            <label>Font weight
+              <select id="p-font-weight">
+                <option value="400">Regular 400</option>
+                <option value="500">Medium 500</option>
+                <option value="600">Semibold 600</option>
+                <option value="700">Bold 700</option>
+                <option value="800">Extra bold 800</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="prop-actions">
+          <button id="btn-duplicate" title="Duplicate (Ctrl+D)">Duplicate</button>
+          <button id="btn-delete" class="danger" title="Delete (Delete)">Delete</button>
+        </div>
+      </div>
+      <label class="wide canvas-bg">Canvas background
+        <span class="color-row"><input id="p-canvas-bg" type="color" value="#e8eaed"><input id="p-canvas-bg-text" type="text" value="#e8eaed" spellcheck="false"></span>
+      </label>
+    </section>
+    <section class="panel shortcuts">
+      <h2>Shortcuts</h2>
+      <p><kbd>V</kbd> select · <kbd>F</kbd> frame · <kbd>R</kbd> rect · <kbd>O</kbd> circle · <kbd>T</kbd> text · <kbd>L</kbd> line · <kbd>H</kbd> pan</p>
+      <p><kbd>Ctrl+D</kbd> duplicate · <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> undo/redo · <kbd>Ctrl+S</kbd> export JSON · <kbd>Del</kbd> delete · arrows nudge</p>
+    </section>
+  </aside>
+</main>
+
+<footer id="statusbar">
+  <span id="status">Ready. Your design never leaves this browser.</span>
+  <span>Open source (MIT) · <a href="https://devbysaif.in" target="_blank" rel="noopener">devbysaif.in</a></span>
+</footer>
+
+<script src="js/templates.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
