@@ -10,6 +10,23 @@ The format is based on the Keep a Changelog approach: changes are grouped under 
 
 - Nothing yet. Add a short entry here with your pull request.
 
+## [0.2.0] - 2026-12-30
+
+The Agent Skills library grows from five design-leaning skills to **25 skills across everything builders use day to day** — design, frontend, backend, data, AI, automation, quality, DevOps, growth, and freelance business. Every skill is original writing for this project, in the same format: when to use it, a practical workflow, a checklist, a quality bar, and common mistakes.
+
+### Added
+
+- Frontend & Mobile skills: `react-frontend`, `web-performance`, `accessibility`, `mobile-app`.
+- Backend & Data skills: `database-design`, `authentication-security`, `api-integration`, `payments-billing`.
+- AI & Automation skills: `rag-chatbot`, `workflow-automation`, `whatsapp-business`.
+- Quality & DevOps skills: `testing-qa`, `debugging`, `code-review`, `git-github-workflow`, `docker-devops`.
+- Growth & Business skills: `seo-content`, `social-media-content`, `freelance-client-outreach`, `spec-and-planning`.
+
+### Changed
+
+- `skills/README.md` is now a categorized index of all 25 skills with one-line guidance on when to load each one.
+- Main README skills section updated with the full categorized list and count.
+
 ## [0.1.0] - 2026-12-30
 
 Initial public release of Sketchlane Studio: a lightweight, local-first, browser-based design studio for everyday screens and social posts, built with vanilla HTML, CSS, and JavaScript — no build step and no CDN.

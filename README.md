@@ -34,7 +34,7 @@ Sketchlane is not trying to replace a full professional design suite. It is the 
 - **"My files are locked in someone else's cloud."** Designs autosave on your own device and export as plain, readable JSON you can back up, diff in Git, or hand to any tool or AI agent.
 - **"The big tools are heavy to install and slow to open."** Sketchlane is a few static files with zero dependencies — open `index.html` and you are designing in seconds, even offline.
 - **"I can't share work without forcing people to sign up."** Export PNG/SVG for anyone; share the JSON file itself for full editability.
-- **"Good design/backend know-how is scattered across chats and docs."** The bundled Agent Skills (`skills/`) package practical frontend-design, design-system, backend-API, AI-integration, and open-source-maintainer workflows as installable `SKILL.md` files your coding agent can use daily.
+- **"Good design/backend know-how is scattered across chats and docs."** The bundled library of 25 Agent Skills (`skills/`) packages practical design, frontend, backend, database, AI, automation, testing, DevOps, SEO, social-content, and freelance-business workflows as installable `SKILL.md` files your coding agent can use daily.
 
 Everything here — code, name, interface, templates, preview art, and skills — is original work written for this project. Other products are mentioned in `docs/research.md` only to compare the landscape.
 
@@ -181,17 +181,18 @@ Element types are `frame`, `rect`, `circle`, `line`, and `text`. The full specif
 
 ## Agent Skills
 
-This repository ships five original Agent Skills in the `skills/` directory. Each skill is a self-contained `SKILL.md` file with YAML frontmatter (`name` and `description`) that an AI coding agent can load when the task matches.
+This repository ships **25 original Agent Skills** in the `skills/` directory — not only design skills, but the everyday skills builders actually reach for. Each skill is a self-contained `SKILL.md` file with YAML frontmatter (`name` and `description`) that an AI coding agent can load when the task matches.
 
-| Skill | Use it when |
+| Category | Skills |
 | --- | --- |
-| [`frontend-design`](skills/frontend-design/SKILL.md) | Designing or building a user interface, including reading and writing Sketchlane JSON |
-| [`design-system`](skills/design-system/SKILL.md) | Defining tokens, components, and consistent visual rules |
-| [`backend-api`](skills/backend-api/SKILL.md) | Designing, building, or reviewing an HTTP API |
-| [`ai-integration`](skills/ai-integration/SKILL.md) | Adding an AI feature to a product responsibly |
-| [`open-source-maintainer`](skills/open-source-maintainer/SKILL.md) | Preparing, releasing, or maintaining an open-source project |
+| **Design** | [`frontend-design`](skills/frontend-design/SKILL.md), [`design-system`](skills/design-system/SKILL.md) |
+| **Frontend & Mobile** | [`react-frontend`](skills/react-frontend/SKILL.md), [`web-performance`](skills/web-performance/SKILL.md), [`accessibility`](skills/accessibility/SKILL.md), [`mobile-app`](skills/mobile-app/SKILL.md) |
+| **Backend & Data** | [`backend-api`](skills/backend-api/SKILL.md), [`database-design`](skills/database-design/SKILL.md), [`authentication-security`](skills/authentication-security/SKILL.md), [`api-integration`](skills/api-integration/SKILL.md), [`payments-billing`](skills/payments-billing/SKILL.md) |
+| **AI & Automation** | [`ai-integration`](skills/ai-integration/SKILL.md), [`rag-chatbot`](skills/rag-chatbot/SKILL.md), [`workflow-automation`](skills/workflow-automation/SKILL.md), [`whatsapp-business`](skills/whatsapp-business/SKILL.md) |
+| **Quality & DevOps** | [`testing-qa`](skills/testing-qa/SKILL.md), [`debugging`](skills/debugging/SKILL.md), [`code-review`](skills/code-review/SKILL.md), [`git-github-workflow`](skills/git-github-workflow/SKILL.md), [`docker-devops`](skills/docker-devops/SKILL.md) |
+| **Growth, Business & Open Source** | [`seo-content`](skills/seo-content/SKILL.md), [`social-media-content`](skills/social-media-content/SKILL.md), [`freelance-client-outreach`](skills/freelance-client-outreach/SKILL.md), [`spec-and-planning`](skills/spec-and-planning/SKILL.md), [`open-source-maintainer`](skills/open-source-maintainer/SKILL.md) |
 
-See [skills/README.md](skills/README.md) for how to use them with your agent tooling. All skills in this repository are original writing for this project and are MIT-licensed like the rest of the code.
+See [skills/README.md](skills/README.md) for the full categorized index and how to use them with your agent tooling. All skills in this repository are original writing for this project and are MIT-licensed like the rest of the code.
 
 ## Project structure
 
@@ -212,12 +213,32 @@ sketchlane-studio/
 │   ├── design-format.md        # Sketchlane JSON format specification
 │   ├── research.md             # Landscape research and project rationale
 │   └── preview.svg             # Original editor preview mock
-├── skills/
-│   ├── README.md               # How to use the Agent Skills
+├── skills/                     # 25 original Agent Skills (see skills/README.md)
+│   ├── README.md               # Categorized index + how to use them
 │   ├── frontend-design/SKILL.md
 │   ├── design-system/SKILL.md
+│   ├── react-frontend/SKILL.md
+│   ├── web-performance/SKILL.md
+│   ├── accessibility/SKILL.md
+│   ├── mobile-app/SKILL.md
 │   ├── backend-api/SKILL.md
+│   ├── database-design/SKILL.md
+│   ├── authentication-security/SKILL.md
+│   ├── api-integration/SKILL.md
+│   ├── payments-billing/SKILL.md
 │   ├── ai-integration/SKILL.md
+│   ├── rag-chatbot/SKILL.md
+│   ├── workflow-automation/SKILL.md
+│   ├── whatsapp-business/SKILL.md
+│   ├── testing-qa/SKILL.md
+│   ├── debugging/SKILL.md
+│   ├── code-review/SKILL.md
+│   ├── git-github-workflow/SKILL.md
+│   ├── docker-devops/SKILL.md
+│   ├── seo-content/SKILL.md
+│   ├── social-media-content/SKILL.md
+│   ├── freelance-client-outreach/SKILL.md
+│   ├── spec-and-planning/SKILL.md
 │   └── open-source-maintainer/SKILL.md
 └── .github/
     ├── ISSUE_TEMPLATE/
