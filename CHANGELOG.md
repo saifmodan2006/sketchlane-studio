@@ -10,6 +10,55 @@ The format is based on the Keep a Changelog approach: changes are grouped under 
 
 - Nothing yet. Add a short entry here with your pull request.
 
+## [0.4.0] - 2026-12-30
+
+The design overhaul: the editor chrome is rebuilt as a calm, light, pro-style
+workspace — layers left, properties right, slim icon rail, one accent colour —
+and the starter design is fixed so nothing escapes its frame or clips. Design
+system documented in `docs/design.md`; every icon is an original inline SVG
+(no emoji anywhere in the UI).
+
+### Added
+
+- **Multi-select** — `Shift`-click on canvas or in Layers, `Ctrl+A` for all;
+  group move, align-to-each-other, distribute horizontally/vertically,
+  duplicate, copy/paste, delete, and nudge, all undoable and autosaved.
+- **Snap guides** — dragging snaps edges/centres to neighbouring layers and
+  frames with magenta guide lines.
+- **Colour palette + recent colours** in Properties; click a swatch to apply
+  it as fill. Recents persist in `localStorage`.
+- **Export menu** — one primary Export button: PNG at 1×/2×/3× (retina/print),
+  SVG, or design JSON.
+- **Presentation mode** (`P`, `Esc` exits) — hides all chrome, fits the frame.
+- **Template gallery** — modal with live mini-previews rendered from each
+  template's own data, replacing the plain dropdown.
+- Text alignment (left/centre/right) in Properties, saved as `textAlign` in
+  the design JSON and honoured in SVG/PNG export.
+- Layer filter, frame name/dimension labels, floating zoom pill, toasts,
+  shortcuts dialog (`?`), empty-canvas state, `Shift+1` fit.
+- `tests/validate-templates.mjs` — asserts every template element sits inside
+  its frame and text boxes are tall enough.
+
+### Changed
+
+- Full visual rebuild: design tokens, 4px spacing grid, grouped properties
+  sections, compact grouped header, icon-only tool rail with tooltips,
+  layer rows with hover actions (lock/hidden icons only when in effect),
+  refined scrollbars/focus/hover states, slide-over panels and bottom tool
+  bar on mobile. `docs/preview.svg` redrawn to match.
+- Starter design recomposed as a balanced landing hero (headline, subcopy,
+  buttons, trust row, chart card, footer) fully inside its frame; template
+  decorations that escaped their frames (Instagram/YouTube/LinkedIn glows)
+  pulled inside, Instagram headline resized so it no longer clips, pricing
+  and button labels properly centred. An autosaved pre-0.4.0 starter is
+  detected and replaced with the new one.
+
+### Fixed
+
+- Giant glow circles overlapping the starter frame and hiding the headline's
+  second line; emoji toolbar/lock icons; dense dark right panel; cluttered
+  shortcuts block and header.
+
 ## [0.3.0] - 2026-12-30
 
 The editor grows up: real images, copy/paste, align tools, three templates people actually ask for, and a full UI polish pass across every section.

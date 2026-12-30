@@ -65,6 +65,7 @@ Every element is an object with the same set of fields. Keeping one uniform shap
   "text": "",
   "fontSize": 16,
   "fontWeight": 400,
+  "textAlign": "left",
   "visible": true,
   "locked": false
 }
@@ -89,6 +90,7 @@ Every element is an object with the same set of fields. Keeping one uniform shap
 | `text` | string | Yes | Text content for `text` elements. Use `""` for other types. Plain text only — no markup is interpreted. |
 | `fontSize` | number | Yes | Font size in canvas units for `text` elements. Use a sensible default such as `16` for other types. |
 | `fontWeight` | number | Yes | Font weight for `text` elements, using standard CSS numeric weights (`400` normal, `600` semibold, `700` bold). Use `400` for other types. |
+| `textAlign` | string | No | `left`, `center`, or `right` for `text` elements (added in editor v0.4.0; older files without it render as `left`). |
 | `visible` | boolean | Yes | `false` hides the element on the canvas and in SVG/PNG export, while keeping it in the document and layers panel. |
 | `locked` | boolean | Yes | `true` prevents selecting, moving, resizing, or deleting the element in the editor until it is unlocked. Locking does not affect rendering or export. |
 | `src` | string | Yes (may be `""`) | For `image` elements, the picture as a `data:image/...` URL, embedded so the design file is self-contained. Use `""` for other types. Readers must ignore any `src` that is not a `data:image/` URL — a design must never load remote resources. The editor downscales imports larger than 1600px on the longest side before storing them. |

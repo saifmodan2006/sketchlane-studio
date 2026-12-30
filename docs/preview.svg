@@ -1,65 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Sketchlane Studio editor preview">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#16233a"/></linearGradient>
-<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#164e63"/></linearGradient></defs>
-<rect width="1200" height="675" fill="url(#bg)"/>
-<rect x="36" y="30" width="1128" height="615" rx="18" fill="#161c28" stroke="#2a3448"/>
-<rect x="36" y="30" width="1128" height="54" rx="18" fill="#1a2233"/>
-<rect x="58" y="44" width="26" height="26" rx="7" fill="#111827"/><rect x="63" y="49" width="11" height="11" rx="3" fill="#38bdf8"/><circle cx="76" cy="65" r="5" fill="#f59e0b"/>
-<text x="96" y="62" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#e5e9f0">Sketchlane Studio</text>
-<text x="96" y="78" font-family="system-ui,sans-serif" font-size="10" fill="#93a0b4">Local-first · autosaved</text>
-<g font-family="system-ui,sans-serif" font-size="12" font-weight="600">
-<rect x="770" y="44" width="120" height="28" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="786" y="62" fill="#e5e9f0">Templates…</text>
-<rect x="902" y="44" width="62" height="28" rx="8" fill="#38bdf8"/><text x="920" y="62" fill="#082f49">JSON</text>
-<rect x="964" y="44" width="52" height="28" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="978" y="62" fill="#e5e9f0">SVG</text>
-<rect x="1016" y="44" width="52" height="28" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="1030" y="62" fill="#e5e9f0">PNG</text></g>
-<!-- toolbar -->
-<g font-family="system-ui,sans-serif" font-size="11" fill="#93a0b4" text-anchor="middle">
-<rect x="48" y="100" width="64" height="52" rx="12" fill="#38bdf8"/><text x="80" y="124" font-size="17" fill="#082f49">↖</text><text x="80" y="142" font-weight="700" fill="#082f49">Select</text>
-<rect x="48" y="160" width="64" height="52" rx="12" fill="#1d2536"/><text x="80" y="184" font-size="17" fill="#e5e9f0">▭</text><text x="80" y="202">Frame</text>
-<rect x="48" y="220" width="64" height="52" rx="12" fill="#1d2536"/><text x="80" y="244" font-size="17" fill="#e5e9f0">■</text><text x="80" y="262">Rect</text>
-<rect x="48" y="280" width="64" height="52" rx="12" fill="#1d2536"/><text x="80" y="304" font-size="17" fill="#e5e9f0">T</text><text x="80" y="322">Text</text>
-<rect x="48" y="340" width="64" height="52" rx="12" fill="#132b3f" stroke="#38bdf8" stroke-dasharray="5 4"/><text x="80" y="364" font-size="17" fill="#38bdf8">▣</text><text x="80" y="382" fill="#7dd3fc">Image</text></g>
-<!-- canvas -->
-<rect x="128" y="96" width="700" height="500" rx="12" fill="#e8eaed"/>
-<g fill="#c3cad4"><circle cx="160" cy="130" r="2"/><circle cx="220" cy="130" r="2"/><circle cx="280" cy="130" r="2"/><circle cx="340" cy="130" r="2"/><circle cx="400" cy="130" r="2"/><circle cx="460" cy="130" r="2"/><circle cx="520" cy="130" r="2"/><circle cx="580" cy="130" r="2"/><circle cx="640" cy="130" r="2"/><circle cx="700" cy="130" r="2"/><circle cx="760" cy="130" r="2"/></g>
-<rect x="176" y="140" width="604" height="400" rx="18" fill="url(#hero)"/>
-<circle cx="700" cy="150" r="110" fill="#164e63" opacity=".8"/>
-<text x="216" y="196" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#38bdf8">● LOCAL-FIRST · OPEN SOURCE</text>
-<text x="216" y="252" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#ffffff">Design in your browser.</text>
-<text x="216" y="300" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#ffffff">Own your files.</text>
-<text x="216" y="340" font-family="system-ui,sans-serif" font-size="15" fill="#cbd5e1">Drop in an image, align in one click, export anywhere.</text>
-<rect x="216" y="372" width="168" height="48" rx="13" fill="#38bdf8"/>
-<text x="300" y="402" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#082f49" text-anchor="middle">Start designing</text>
-<rect x="568" y="330" width="172" height="172" rx="16" fill="#ffffff"/>
-<text x="590" y="368" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#111827">Weekly signups</text>
-<text x="590" y="404" font-family="system-ui,sans-serif" font-size="30" font-weight="800" fill="#0284c7">12,480</text>
-<rect x="594" y="452" width="22" height="34" rx="5" fill="#bae6fd"/><rect x="626" y="438" width="22" height="48" rx="5" fill="#7dd3fc"/><rect x="658" y="424" width="22" height="62" rx="5" fill="#38bdf8"/><rect x="690" y="412" width="22" height="74" rx="5" fill="#f59e0b"/>
-<rect x="564" y="326" width="180" height="180" fill="none" stroke="#38bdf8" stroke-width="2"/>
-<g fill="#ffffff" stroke="#38bdf8" stroke-width="2"><rect x="558" y="320" width="11" height="11"/><rect x="738" y="320" width="11" height="11"/><rect x="558" y="500" width="11" height="11"/><rect x="738" y="500" width="11" height="11"/></g>
-<rect x="330" y="608" width="300" height="30" rx="15" fill="#111827" opacity=".9"/>
-<text x="480" y="628" font-family="system-ui,sans-serif" font-size="12" fill="#dbe4f0" text-anchor="middle">Drop or paste an image · Ctrl+C / Ctrl+V layers</text>
-<!-- sidebar -->
-<g font-family="system-ui,sans-serif">
-<text x="852" y="116" font-size="11" font-weight="700" letter-spacing="2" fill="#93a0b4">LAYERS</text>
-<rect x="852" y="128" width="288" height="34" rx="10" fill="#17324a" stroke="#38bdf8"/><text x="868" y="150" font-size="13" fill="#e5e9f0">▣  Hero image</text>
-<rect x="852" y="168" width="288" height="34" rx="10" fill="#1d2536"/><text x="868" y="190" font-size="13" fill="#e5e9f0">T  Headline</text>
-<rect x="852" y="208" width="288" height="34" rx="10" fill="#1d2536"/><text x="868" y="230" font-size="13" fill="#e5e9f0">■  Primary button</text>
-<rect x="852" y="248" width="288" height="34" rx="10" fill="#1d2536"/><text x="868" y="270" font-size="13" fill="#e5e9f0">▭  Landing frame</text>
-<text x="852" y="322" font-size="11" font-weight="700" letter-spacing="2" fill="#93a0b4">ALIGN TO FRAME</text>
-<g font-size="12" fill="#e5e9f0" text-anchor="middle">
-<rect x="852" y="334" width="90" height="32" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="897" y="355">⇤ Left</text>
-<rect x="950" y="334" width="90" height="32" rx="8" fill="#17324a" stroke="#38bdf8"/><text x="995" y="355">↔ Centre</text>
-<rect x="1048" y="334" width="92" height="32" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="1094" y="355">Right ⇥</text>
-<rect x="852" y="374" width="90" height="32" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="897" y="395">⤒ Top</text>
-<rect x="950" y="374" width="90" height="32" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="995" y="395">↕ Middle</text>
-<rect x="1048" y="374" width="92" height="32" rx="8" fill="#1d2536" stroke="#2a3448"/><text x="1094" y="395">Bottom ⤓</text></g>
-<text x="852" y="446" font-size="11" font-weight="700" letter-spacing="2" fill="#93a0b4">OPACITY</text>
-<rect x="852" y="460" width="230" height="8" rx="4" fill="#2a3448"/><rect x="852" y="460" width="190" height="8" rx="4" fill="#38bdf8"/><circle cx="1042" cy="464" r="9" fill="#ffffff"/>
-<text x="1100" y="470" font-size="13" fill="#e5e9f0">85%</text>
-<rect x="852" y="496" width="140" height="38" rx="10" fill="#1d2536" stroke="#2a3448"/><text x="922" y="520" font-size="13" font-weight="600" fill="#e5e9f0" text-anchor="middle">Copy layer</text>
-<rect x="1000" y="496" width="140" height="38" rx="10" fill="#38bdf8"/><text x="1070" y="520" font-size="13" font-weight="700" fill="#082f49" text-anchor="middle">Export PNG</text>
-<text x="852" y="578" font-size="12" fill="#93a0b4">YouTube thumbnail · LinkedIn banner ·</text>
-<text x="852" y="598" font-size="12" fill="#93a0b4">pricing cards templates included</text></g>
-<text x="58" y="628" font-family="system-ui,sans-serif" font-size="12" fill="#93a0b4">Ready. Your design never leaves this browser.</text>
-<text x="1140" y="628" font-family="system-ui,sans-serif" font-size="12" fill="#38bdf8" text-anchor="end">devbysaif.in</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" font-family="Inter, system-ui, sans-serif">
+<rect width="1200" height="750" fill="#eef1f6"/>
+<rect width="1200" height="52" fill="#ffffff"/><rect y="52" width="1200" height="1" fill="#e2e8f0"/>
+<rect x="14" y="12" width="28" height="28" rx="8" fill="#0f172a"/><rect x="20" y="18" width="13" height="13" rx="3" fill="#38bdf8"/><circle cx="35" cy="33" r="6" fill="#f59e0b"/>
+<text x="52" y="27" font-size="15" font-weight="700" fill="#0f172a">Sketchlane</text>
+<circle cx="55" cy="40" r="3" fill="#22c55e"/><text x="63" y="44" font-size="11" fill="#94a3b8">Autosaved locally</text>
+<text x="600" y="33" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Welcome to Sketchlane</text>
+<rect x="806" y="10" width="118" height="32" rx="8" fill="#ffffff" stroke="#e2e8f0"/><text x="865" y="31" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">Templates</text>
+<text x="952" y="31" font-size="13" font-weight="600" fill="#64748b">Import</text>
+<text x="1012" y="31" font-size="13" font-weight="600" fill="#64748b">Present</text>
+<rect x="1082" y="10" width="104" height="32" rx="8" fill="#0284c7"/><text x="1134" y="31" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">Export</text>
+<rect y="53" width="60" height="697" fill="#ffffff"/><rect x="60" y="53" width="1" height="697" fill="#e2e8f0"/><rect x="10" y="76" width="40" height="40" rx="10" fill="#e0f2fe"/><path d="M24 86l14 8-6.5 2L29.5 103z" fill="#0369a1"/><path d="M30 140v16M22 148h16" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/><path d="M20 196h20M20 208h20M24 190v24M36 190v24" stroke="#94a3b8" stroke-width="1.6"/><rect x="20" y="246" width="20" height="15" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/><circle cx="30" cy="304" r="8.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/><path d="M22 364l16-16" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/><path d="M21 400v-3h18v3M30 397v18M26 415h8" stroke="#94a3b8" stroke-width="1.6" fill="none"/><rect x="20" y="448" width="20" height="16" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/><circle cx="26" cy="454" r="1.8" fill="#94a3b8"/><path d="M21 462l6-6 4 4 4-4 4 4" stroke="#94a3b8" stroke-width="1.6" fill="none"/>
+<rect x="61" y="53" width="228" height="697" fill="#ffffff"/><rect x="289" y="53" width="1" height="697" fill="#e2e8f0"/>
+<text x="78" y="84" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">LAYERS</text>
+<rect x="124" y="70" width="30" height="17" rx="8.5" fill="#edf1f7"/><text x="139" y="82" font-size="11" fill="#64748b" text-anchor="middle">34</text>
+<rect x="76" y="94" width="198" height="30" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/><text x="92" y="114" font-size="12.5" fill="#94a3b8">Filter layers</text>
+<rect x="90" y="123" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="132" font-size="13.5" fill="#475569" font-weight="400">Footer right</text><rect x="90" y="157" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="166" font-size="13.5" fill="#475569" font-weight="400">Preview caption</text><rect x="90" y="191" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="200" font-size="13.5" fill="#475569" font-weight="400">Bar 5</text><rect x="90" y="225" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="234" font-size="13.5" fill="#475569" font-weight="400">Bar 4</text><rect x="90" y="259" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="268" font-size="13.5" fill="#475569" font-weight="400">Bar 3</text><rect x="90" y="293" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="302" font-size="13.5" fill="#475569" font-weight="400">Bar 2</text><rect x="90" y="327" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="336" font-size="13.5" fill="#475569" font-weight="400">Bar 1</text><rect x="90" y="361" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="370" font-size="13.5" fill="#475569" font-weight="400">Preview value</text><rect x="90" y="395" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="404" font-size="13.5" fill="#475569" font-weight="400">Preview card</text><rect x="90" y="429" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="438" font-size="13.5" fill="#475569" font-weight="400">Trust row</text><rect x="78" y="451" width="196" height="30" rx="7" fill="#e0f2fe"/><rect x="90" y="463" width="11" height="11" rx="2.5" fill="none" stroke="#0284c7" stroke-width="1.4"/><text x="112" y="472" font-size="13.5" fill="#0f172a" font-weight="600">Headline</text><rect x="90" y="497" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="506" font-size="13.5" fill="#475569" font-weight="400">Eyebrow</text><rect x="90" y="531" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="540" font-size="13.5" fill="#475569" font-weight="400">Nav</text><rect x="90" y="565" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="574" font-size="13.5" fill="#475569" font-weight="400">Logo</text><rect x="90" y="599" width="11" height="11" rx="2.5" fill="none" stroke="#94a3b8" stroke-width="1.4"/><text x="112" y="608" font-size="13.5" fill="#475569" font-weight="400">Landing frame</text>
+<rect x="912" y="53" width="288" height="697" fill="#ffffff"/><rect x="912" y="53" width="1" height="697" fill="#e2e8f0"/>
+<text x="930" y="84" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">PROPERTIES</text>
+<rect x="1040" y="70" width="44" height="17" rx="8.5" fill="#edf1f7"/><text x="1062" y="82" font-size="11" fill="#64748b" text-anchor="middle">Text</text>
+<text x="930" y="116" font-size="12.5" fill="#64748b">Name</text>
+<rect x="978" y="98" width="204" height="30" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/><text x="990" y="118" font-size="13" fill="#0f172a">Headline</text>
+<text x="930" y="162" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">POSITION &amp; SIZE</text>
+<rect x="930" y="174" width="122" height="30" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/><text x="942" y="194" font-size="12.5" fill="#94a3b8">X</text><text x="962" y="194" font-size="13" fill="#0f172a">48</text>
+<rect x="1060" y="174" width="122" height="30" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/><text x="1072" y="194" font-size="12.5" fill="#94a3b8">Y</text><text x="1092" y="194" font-size="13" fill="#0f172a">162</text>
+<rect x="930" y="212" width="122" height="30" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/><text x="942" y="232" font-size="12.5" fill="#94a3b8">W</text><text x="962" y="232" font-size="13" fill="#0f172a">530</text>
+<rect x="1060" y="212" width="122" height="30" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/><text x="1072" y="232" font-size="12.5" fill="#94a3b8">H</text><text x="1092" y="232" font-size="13" fill="#0f172a">128</text>
+<text x="930" y="282" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">TEXT</text>
+<rect x="930" y="294" width="252" height="56" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/>
+<text x="942" y="318" font-size="13" fill="#0f172a">Design freely.</text><text x="942" y="338" font-size="13" fill="#0f172a">Own your files.</text>
+<text x="930" y="390" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">APPEARANCE</text>
+<text x="930" y="422" font-size="12.5" fill="#64748b">Fill</text>
+<rect x="1004" y="404" width="38" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+<rect x="1048" y="404" width="134" height="30" rx="8" fill="#f6f8fb" stroke="#e2e8f0"/><text x="1060" y="424" font-size="12.5" fill="#0f172a">#FFFFFF</text>
+<rect x="1004" y="452" width="21" height="21" rx="6" fill="#0f172a" stroke="rgba(15,23,42,.18)"/><rect x="1031" y="452" width="21" height="21" rx="6" fill="#475569" stroke="rgba(15,23,42,.18)"/><rect x="1058" y="452" width="21" height="21" rx="6" fill="#94a3b8" stroke="rgba(15,23,42,.18)"/><rect x="1085" y="452" width="21" height="21" rx="6" fill="#e2e8f0" stroke="rgba(15,23,42,.18)"/><rect x="1112" y="452" width="21" height="21" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/><rect x="1139" y="452" width="21" height="21" rx="6" fill="#0284c7" stroke="rgba(15,23,42,.18)"/><rect x="1166" y="452" width="21" height="21" rx="6" fill="#38bdf8" stroke="rgba(15,23,42,.18)"/><rect x="1004" y="480" width="21" height="21" rx="6" fill="#4f46e5" stroke="rgba(15,23,42,.18)"/><rect x="1031" y="480" width="21" height="21" rx="6" fill="#9333ea" stroke="rgba(15,23,42,.18)"/><rect x="1058" y="480" width="21" height="21" rx="6" fill="#db2777" stroke="rgba(15,23,42,.18)"/><rect x="1085" y="480" width="21" height="21" rx="6" fill="#dc2626" stroke="rgba(15,23,42,.18)"/><rect x="1112" y="480" width="21" height="21" rx="6" fill="#f59e0b" stroke="rgba(15,23,42,.18)"/><rect x="1139" y="480" width="21" height="21" rx="6" fill="#16a34a" stroke="rgba(15,23,42,.18)"/><rect x="1166" y="480" width="21" height="21" rx="6" fill="#0d9488" stroke="rgba(15,23,42,.18)"/>
+<text x="930" y="552" font-size="12.5" fill="#64748b">Opacity</text>
+<rect x="930" y="566" width="210" height="5" rx="2.5" fill="#0284c7"/><circle cx="1140" cy="568" r="8" fill="#0284c7"/>
+<text x="1182" y="573" font-size="12.5" fill="#334155" text-anchor="end">100%</text>
+<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="rgba(100,116,139,.35)"/></pattern></defs>
+<rect x="290" y="53" width="622" height="697" fill="url(#dots)"/>
+<text x="336" y="128" font-size="12.5" font-weight="600" fill="#64748b">Landing frame · 960×600</text>
+<rect x="336" y="142" width="530" height="470" rx="20" fill="#0b1220"/>
+<text x="372" y="196" font-size="19" font-weight="800" fill="#ffffff">◆ Sketchlane</text>
+<text x="830" y="194" font-size="12.5" fill="#94a3b8" text-anchor="end">Templates   Skills   Export   GitHub</text>
+<rect x="372" y="226" width="196" height="26" rx="13" fill="#0c2d3f"/>
+<text x="470" y="243" font-size="10.5" font-weight="700" fill="#38bdf8" text-anchor="middle">● LOCAL-FIRST · OPEN SOURCE</text>
+<rect x="366" y="268" width="292" height="96" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+<text x="372" y="306" font-size="34" font-weight="800" fill="#ffffff">Design freely.</text>
+<text x="372" y="350" font-size="34" font-weight="800" fill="#ffffff">Own your files.</text>
+<text x="372" y="392" font-size="14" fill="#cbd5e1">No account, no upload, no subscription.</text>
+<text x="372" y="416" font-size="14" fill="#cbd5e1">Snap layers into place, export anywhere.</text>
+<rect x="372" y="442" width="150" height="44" rx="12" fill="#38bdf8"/>
+<text x="447" y="470" font-size="14" font-weight="700" fill="#082f49" text-anchor="middle">Start designing</text>
+<rect x="534" y="442" width="144" height="44" rx="12" fill="#16233a" stroke="#2b3d5c"/>
+<text x="606" y="470" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">Browse templates</text>
+<text x="372" y="524" font-size="12" font-weight="600" fill="#7d8fa8">✓ No account    ✓ Works offline    ✓ 25 Agent Skills</text>
+<rect x="372" y="556" width="280" height="1" fill="#1e293b"/><text x="372" y="582" font-size="11.5" fill="#64748b">For screens, posts, thumbnails and banners</text>
+<rect x="676" y="252" width="168" height="330" rx="18" fill="#ffffff"/>
+<rect x="372" y="556" width="280" height="1" fill="#1e293b"/><text x="372" y="582" font-size="11.5" fill="#64748b">For screens, posts, thumbnails and banners</text>
+<rect x="676" y="252" width="168" height="42" rx="18" fill="#f1f5f9"/><rect x="676" y="276" width="168" height="18" fill="#f1f5f9"/>
+<circle cx="694" cy="273" r="6" fill="#f87171"/><circle cx="711" cy="273" r="6" fill="#fbbf24"/><circle cx="728" cy="273" r="6" fill="#34d399"/>
+<text x="694" y="330" font-size="14.5" font-weight="700" fill="#111827">Weekly signups</text>
+<text x="694" y="372" font-size="31" font-weight="800" fill="#0284c7">12,480</text>
+<rect x="694" y="514" width="20" height="46" rx="6" fill="#bae6fd"/><rect x="723" y="492" width="20" height="68" rx="6" fill="#7dd3fc"/><rect x="752" y="468" width="20" height="92" rx="6" fill="#38bdf8"/><rect x="781" y="444" width="20" height="116" rx="6" fill="#f59e0b"/><rect x="810" y="458" width="20" height="102" rx="6" fill="#0284c7"/>
+<rect x="694" y="560" width="132" height="3" fill="#e2e8f0"/>
+<rect x="760" y="676" width="132" height="34" rx="17" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="826" y="698" font-size="13" font-weight="600" fill="#334155" text-anchor="middle">−   82%   +</text>
 </svg>

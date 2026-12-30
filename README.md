@@ -11,7 +11,7 @@ Sketchlane Studio is a Figma-lite editor for everyday screens and social posts �
 
 ![Sketchlane Studio preview](docs/preview.svg)
 
-> Preview: `docs/preview.svg` is an original mock of the editor interface, included so the README renders well before you run the app.
+> Preview: `docs/preview.svg` is an original mock of the v0.4.0 editor interface. The design system behind the chrome is documented in [`docs/design.md`](docs/design.md).
 
 ## Why Sketchlane?
 
@@ -46,33 +46,34 @@ Everything here — code, name, interface, templates, preview art, and skills �
 - Frame, rectangle, circle, line, text, and **image** elements
 - Add images three ways: the **Image** toolbar button, **drag & drop** onto the canvas, or **paste** (`Ctrl+V`) straight from your clipboard/screenshot tool. Images are stored inside the design JSON as data URLs, so exports stay self-contained; anything larger than 1600px is downscaled on import to keep files and autosave fast
 - Select, drag, and resize with handles
+- **Multi-select** — `Shift`-click layers on the canvas or in the Layers panel (or `Ctrl+A`), then move, align, distribute, duplicate, copy, or delete them as a group
+- **Snap guides** — dragging a layer snaps its edges and centre to neighbouring layers and frames, with magenta guide lines
+- **Presentation mode** (`P`) — hides all chrome and fits the frame, for showing work; `Esc` exits
+- Frame labels with dimensions, floating zoom pill, toasts, and a shortcuts dialog (`?`)
 - Polished starter design included so the editor is never a blank page
 
 ### Layers
 
-- Layers panel with reorder controls
-- Show or hide any layer
-- Lock layers to prevent accidental edits
+- Layers panel (left, like pro design tools) with filter, type icons, and hover actions
+- Show or hide any layer; lock layers to prevent accidental edits — state icons only show when in effect, so the list stays calm
 - Rename layers inline
 
 ### Properties
 
-- Fill and stroke colour
-- Stroke width
-- Opacity
-- Corner radius
-- Font size and font weight for text
+- Fill and stroke colour, with a **colour palette and recent colours** row
+- Stroke width, opacity, corner radius
+- Font size, font weight, and **text alignment** (left / centre / right) for text
 - Text content editing
-- Precise position and size: `x`, `y`, `width`, and `height`
+- Precise position and size: `x`, `y`, `width`, and `height`, grouped into Position / Text / Appearance / Align sections
 
 ### Editing
 
 - Duplicate and delete elements
 - **Copy/paste layers** (`Ctrl+C` / `Ctrl+V`) — pastes offset by 24px with a fresh id, works across designs (clipboard is kept locally, and also written to your system clipboard as JSON when the browser allows)
-- **Align tools** — left / centre / right / top / middle / bottom relative to the frame the layer sits in, or the canvas bounds; every align is undoable
+- **Align tools** — left / centre / right / top / middle / bottom relative to the frame the layer sits in, or to each other for a multi-selection; **distribute** spacing evenly across 3+ layers; every align is undoable
 - Undo and redo
 - Autosave to `localStorage`
-- Templates for common starting points:
+- **Template gallery** — visual previews of every template, rendered live from the template data:
   - Mobile app screen
   - Landing-page hero
   - Instagram post (1080×1080)
@@ -82,9 +83,7 @@ Everything here — code, name, interface, templates, preview art, and skills �
 
 ### Import and export
 
-- Export design as JSON (the open Sketchlane format)
-- Export as SVG for the web or further vector editing
-- Export as PNG for sharing anywhere
+- One **Export** menu: PNG at **1× / 2× / 3×**, SVG for the web or further vector editing, or design JSON (the open Sketchlane format)
 - Import a Sketchlane JSON file to continue editing
 
 ## Quick start
@@ -122,10 +121,15 @@ Because Sketchlane Studio is plain static files with no build step, it can be pu
 | `F` | Frame tool |
 | `Delete` / `Backspace` | Delete selected element |
 | `Ctrl+C` / `Ctrl+V` | Copy layer / paste layer (or paste an image when no layer is copied) |
-| `Ctrl+D` | Duplicate selected element |
+| `Shift`-click | Add/remove layer from multi-selection |
+| `Ctrl+A` | Select all layers |
+| `Ctrl+D` | Duplicate selection |
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y` | Redo |
 | `Ctrl+S` | Export design as JSON |
+| `Shift+1` | Fit design to screen |
+| `P` | Presentation mode (`Esc` exits) |
+| `?` | Keyboard shortcuts dialog |
 
 On macOS, use `Cmd` in place of `Ctrl` where your browser allows it; if the browser intercepts a shortcut, use the on-screen controls instead.
 
@@ -184,7 +188,7 @@ A Sketchlane design is a single JSON document. This makes designs easy to inspec
 }
 ```
 
-Element types are `frame`, `rect`, `circle`, `line`, `text`, and `image` (image elements carry a `src` data URL). The full specification — every field, type, and rule — lives in [docs/design-format.md](docs/design-format.md).
+Element types are `frame`, `rect`, `circle`, `line`, `text`, and `image` (image elements carry a `src` data URL; text elements carry `textAlign`: `left`, `center`, or `right`). The full specification — every field, type, and rule — lives in [docs/design-format.md](docs/design-format.md).
 
 ## Agent Skills
 
@@ -218,8 +222,11 @@ sketchlane-studio/
 ├── CHANGELOG.md                # Release history
 ├── docs/
 │   ├── design-format.md        # Sketchlane JSON format specification
+│   ├── design.md               # Editor design system (tokens, icons, density)
 │   ├── research.md             # Landscape research and project rationale
 │   └── preview.svg             # Original editor preview mock
+├── tests/
+│   └── validate-templates.mjs  # Every template element inside its frame
 ├── skills/                     # 25 original Agent Skills (see skills/README.md)
 │   ├── README.md               # Categorized index + how to use them
 │   ├── frontend-design/SKILL.md
@@ -260,9 +267,9 @@ sketchlane-studio/
 
 Planned directions, in rough priority order. Nothing here is a promise or a date — issues and pull requests that move these forward are welcome.
 
-- [ ] Multi-select and group/ungroup
+- [x] Multi-select (group/ungroup still open)
 - [x] Alignment and distribution tools (left, centre, right, spacing)
-- [ ] Snap guides while dragging and resizing
+- [x] Snap guides while dragging (resizing still open)
 - [x] Image elements with local file import
 - [x] More templates (YouTube thumbnail, LinkedIn banner, pricing cards; presentation slide and business card still open)
 - [x] Copy/paste elements as Sketchlane JSON

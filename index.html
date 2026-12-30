@@ -5,144 +5,322 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sketchlane Studio — local-first open-source design editor</title>
 <meta name="description" content="Sketchlane Studio is a lightweight, local-first, open-source design editor that runs entirely in your browser. No account, no upload, no build step.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111827'/%3E%3Crect x='6' y='6' width='13' height='13' rx='3' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='21' r='6' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='6' y='6' width='13' height='13' rx='3' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='21' r='6' fill='%23f59e0b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<!-- Original icon set: 24px grid, 1.5px stroke, round caps. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5.5 3.5 19 11l-6.2 1.8L10 19z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19 19 5"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4.5h14V6M12 4.5V20M9 20h6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.5-4.5 3 3L16 11l3.5 3.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 6 5 9.5 8.5 13M5 9.5h8a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15.5 6 3.5 3.5L15.5 13M19 9.5h-8a5.5 5.5 0 0 0 0 11h3"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4M4.5 16.5v2A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 14V4m0 10 4-4m-4 4-4-4M4.5 16.5v2A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 12s3.2-5.5 9-5.5S21 12 21 12s-3.2 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.9A9.4 9.4 0 0 1 12 6.5c5.8 0 9 5.5 9 5.5a17.6 17.6 0 0 1-3.2 3.6M6.1 8.1A16.9 16.9 0 0 0 3 12s3.2 5.5 9 5.5c1.2 0 2.3-.2 3.3-.6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.8-1.2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+    <symbol id="i-duplicate" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8z"/><path d="m4.5 12.5 7.5 4 7.5-4M4.5 16.5l7.5 4 7.5-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V6M6.5 6.5l.8 12A1.5 1.5 0 0 0 8.8 20h6.4a1.5 1.5 0 0 0 1.5-1.5l.8-12M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></symbol>
+    <symbol id="i-present" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="m10.5 8 4.5 2.5-4.5 2.5zM12 16.5V20M8.5 20h7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h.01M17 14h.01M10 14h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0-5 5m5-5 5 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0 5-5m-5 5-5-5"/></symbol>
+    <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M5 4v16M8.5 7.5h8M8.5 12h11M8.5 16.5h6"/></symbol>
+    <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M12 4v16M7.5 7.5h9M5.5 12h13M8.5 16.5h7"/></symbol>
+    <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M19 4v16M7.5 7.5h8M4.5 12h11M9.5 16.5h6"/></symbol>
+    <symbol id="i-align-top" viewBox="0 0 24 24"><path d="M4 5h16M7.5 8.5v8M12 8.5v11M16.5 8.5v6"/></symbol>
+    <symbol id="i-align-middle" viewBox="0 0 24 24"><path d="M4 12h16M7.5 7.5v9M12 5.5v13M16.5 8.5v7"/></symbol>
+    <symbol id="i-align-bottom" viewBox="0 0 24 24"><path d="M4 19h16M7.5 7.5v8M12 4.5v11M16.5 9.5v6"/></symbol>
+    <symbol id="i-dist-h" viewBox="0 0 24 24"><path d="M4 5v14M20 5v14M9.5 8v8M14.5 8v8"/></symbol>
+    <symbol id="i-dist-v" viewBox="0 0 24 24"><path d="M5 4h14M5 20h14M8 9.5h8M8 14.5h8"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8z"/><path d="m4.5 12.5 7.5 4 7.5-4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></symbol>
+  </defs>
+</svg>
+
 <header id="topbar">
   <div class="brand">
-    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111827"/><rect x="6" y="6" width="13" height="13" rx="3" fill="#38bdf8"/><circle cx="21" cy="21" r="6" fill="#f59e0b"/></svg>
-    <div>
-      <strong>Sketchlane Studio</strong>
-      <span id="save-state">Local-first · autosaved</span>
+    <svg class="logo" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f172a"/><rect x="6" y="6" width="13" height="13" rx="3" fill="#38bdf8"/><circle cx="21" cy="21" r="6" fill="#f59e0b"/></svg>
+    <div class="brand-text">
+      <strong>Sketchlane</strong>
+      <span id="save-state"><i class="save-dot"></i>Autosaved locally</span>
     </div>
   </div>
-  <input id="doc-name" type="text" value="Untitled design" aria-label="Document name" spellcheck="false">
+  <div class="doc-wrap">
+    <input id="doc-name" type="text" value="Untitled design" aria-label="Document name" spellcheck="false">
+  </div>
   <div class="top-actions">
-    <select id="template-select" aria-label="Load a template">
-      <option value="">Templates…</option>
-      <option value="mobile">Mobile app screen</option>
-      <option value="landing">Landing page hero</option>
-      <option value="instagram">Instagram post</option>
-      <option value="youtube">YouTube thumbnail</option>
-      <option value="linkedin">LinkedIn banner</option>
-      <option value="pricing">Pricing cards</option>
-      <option value="blank">Blank canvas</option>
-    </select>
-    <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
-    <button id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
-    <button id="btn-import">Import JSON</button>
+    <button id="btn-panel-layers" class="icon-btn mobile-only" title="Layers" aria-label="Toggle layers panel"><svg class="icon"><use href="#i-layers"/></svg></button>
+    <button id="btn-panel-props" class="icon-btn mobile-only" title="Properties" aria-label="Toggle properties panel"><svg class="icon"><use href="#i-sliders"/></svg></button>
+    <button id="btn-templates" class="btn"><svg class="icon"><use href="#i-grid"/></svg><span class="btn-label">Templates</span></button>
+    <span class="v-divider" aria-hidden="true"></span>
+    <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="icon"><use href="#i-undo"/></svg></button>
+    <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="icon"><use href="#i-redo"/></svg></button>
+    <span class="v-divider" aria-hidden="true"></span>
+    <button id="btn-import" class="btn btn-quiet" title="Import a Sketchlane JSON design"><svg class="icon"><use href="#i-import"/></svg><span class="btn-label">Import</span></button>
     <input id="file-import" type="file" accept=".json,application/json" hidden>
-    <div class="export-group" role="group" aria-label="Export">
-      <button id="btn-export-json" title="Export design JSON (Ctrl+S)">JSON</button>
-      <button id="btn-export-svg">SVG</button>
-      <button id="btn-export-png">PNG</button>
+    <button id="btn-present" class="btn btn-quiet" title="Presentation mode — hide chrome, fit frame (P)"><svg class="icon"><use href="#i-present"/></svg><span class="btn-label">Present</span></button>
+    <div class="export-wrap">
+      <button id="btn-export" class="btn btn-primary" aria-haspopup="menu" aria-expanded="false">
+        <svg class="icon"><use href="#i-download"/></svg>Export<svg class="icon icon-sm"><use href="#i-chevron"/></svg>
+      </button>
+      <div id="export-menu" class="menu" role="menu" hidden>
+        <button role="menuitem" data-export="png" data-scale="1">PNG <span>1×</span></button>
+        <button role="menuitem" data-export="png" data-scale="2">PNG <span>2× · retina</span></button>
+        <button role="menuitem" data-export="png" data-scale="3">PNG <span>3× · print</span></button>
+        <hr>
+        <button role="menuitem" data-export="svg">SVG <span>vector</span></button>
+        <button role="menuitem" data-export="json">Design JSON <span>Ctrl+S</span></button>
+      </div>
     </div>
   </div>
 </header>
 
 <main id="layout">
   <nav id="toolbar" aria-label="Tools">
-    <button data-tool="select" class="tool active" title="Select / move (V)"><span>↖</span>Select</button>
-    <button data-tool="hand" class="tool" title="Pan canvas (H or hold Space)"><span>✋</span>Pan</button>
-    <button data-tool="frame" class="tool" title="Frame (F)"><span>▭</span>Frame</button>
-    <button data-tool="rect" class="tool" title="Rectangle (R)"><span>■</span>Rect</button>
-    <button data-tool="circle" class="tool" title="Circle / ellipse (O)"><span>●</span>Circle</button>
-    <button data-tool="line" class="tool" title="Line (L)"><span>╱</span>Line</button>
-    <button data-tool="text" class="tool" title="Text (T)"><span>T</span>Text</button>
-    <button id="btn-image" class="tool tool-action" title="Add image — file, drag &amp; drop, or paste (Ctrl+V). Large images are downscaled to max 1600px."><span>▣</span>Image</button>
+    <button data-tool="select" class="tool active" data-tip="Select · V" aria-label="Select tool (V)"><svg class="icon"><use href="#i-cursor"/></svg></button>
+    <button data-tool="hand" class="tool" data-tip="Pan canvas · H / Space" aria-label="Pan tool (H)"><svg class="icon"><use href="#i-move"/></svg></button>
+    <span class="tool-divider" aria-hidden="true"></span>
+    <button data-tool="frame" class="tool" data-tip="Frame · F" aria-label="Frame tool (F)"><svg class="icon"><use href="#i-frame"/></svg></button>
+    <button data-tool="rect" class="tool" data-tip="Rectangle · R" aria-label="Rectangle tool (R)"><svg class="icon"><use href="#i-rect"/></svg></button>
+    <button data-tool="circle" class="tool" data-tip="Ellipse · O" aria-label="Ellipse tool (O)"><svg class="icon"><use href="#i-circle"/></svg></button>
+    <button data-tool="line" class="tool" data-tip="Line · L" aria-label="Line tool (L)"><svg class="icon"><use href="#i-line"/></svg></button>
+    <button data-tool="text" class="tool" data-tip="Text · T" aria-label="Text tool (T)"><svg class="icon"><use href="#i-text"/></svg></button>
+    <span class="tool-divider" aria-hidden="true"></span>
+    <button id="btn-image" class="tool" data-tip="Add image · drop or paste too" aria-label="Add image"><svg class="icon"><use href="#i-image"/></svg></button>
     <input id="file-image" type="file" accept="image/*" hidden>
-    <div class="toolbar-foot">
-      <button id="btn-zoom-out" title="Zoom out">−</button>
-      <span id="zoom-label">100%</span>
-      <button id="btn-zoom-in" title="Zoom in">+</button>
-      <button id="btn-fit" title="Fit design to screen">Fit</button>
-    </div>
   </nav>
+
+  <aside id="layers-panel" aria-label="Layers">
+    <div class="panel-head">
+      <h2>Layers</h2>
+      <span id="layer-count" class="count-badge"></span>
+    </div>
+    <div class="layer-search">
+      <svg class="icon icon-sm"><use href="#i-search"/></svg>
+      <input id="layer-filter" type="text" placeholder="Filter layers" aria-label="Filter layers" spellcheck="false">
+    </div>
+    <ul id="layers"></ul>
+    <p class="panel-foot">Shift-click for multi-select.<br>Double-click a name to rename.</p>
+  </aside>
 
   <section id="viewport" aria-label="Design canvas">
     <div id="world"></div>
-    <div id="hint">Drag to draw · Drop or paste an image · Scroll to zoom · Hold Space to pan · Double-click text to edit</div>
+    <div id="empty-state" hidden>
+      <svg class="icon icon-lg"><use href="#i-grid"/></svg>
+      <h3>Nothing here yet</h3>
+      <p>Pick a template, or press <kbd>F</kbd> and drag to draw a frame.</p>
+      <button id="btn-empty-templates" class="btn btn-primary">Browse templates</button>
+    </div>
+    <div id="zoom-pill" role="group" aria-label="Zoom">
+      <button id="btn-zoom-out" title="Zoom out" aria-label="Zoom out"><svg class="icon icon-sm"><use href="#i-minus"/></svg></button>
+      <button id="zoom-label" title="Fit design to screen">100%</button>
+      <button id="btn-zoom-in" title="Zoom in" aria-label="Zoom in"><svg class="icon icon-sm"><use href="#i-plus"/></svg></button>
+      <span class="zoom-sep" aria-hidden="true"></span>
+      <button id="btn-fit" title="Fit design to screen (Shift+1)" aria-label="Fit to screen"><svg class="icon icon-sm"><use href="#i-fit"/></svg></button>
+    </div>
+    <button id="btn-exit-present" class="btn" hidden><svg class="icon"><use href="#i-x"/></svg>Exit presentation · Esc</button>
   </section>
 
-  <aside id="sidebar">
-    <section class="panel" id="layers-panel">
-      <h2>Layers</h2>
-      <ul id="layers"></ul>
-    </section>
+  <aside id="sidebar" aria-label="Properties">
     <section class="panel" id="props-panel">
-      <h2>Properties</h2>
-      <p id="no-selection">Select an element, or pick a tool and drag on the canvas to create one.</p>
-      <div id="props" hidden>
-        <label class="wide">Name <input id="p-name" type="text"></label>
-        <div class="grid2">
-          <label>X <input id="p-x" type="number" step="1"></label>
-          <label>Y <input id="p-y" type="number" step="1"></label>
-          <label>Width <input id="p-w" type="number" step="1" min="1"></label>
-          <label>Height <input id="p-h" type="number" step="1" min="1"></label>
-        </div>
-        <div class="grid2">
-          <label>Fill <span class="color-row"><input id="p-fill" type="color"><input id="p-fill-text" type="text" spellcheck="false"></span></label>
-          <label>Stroke <span class="color-row"><input id="p-stroke" type="color"><input id="p-stroke-text" type="text" spellcheck="false"></span></label>
-        </div>
-        <div class="grid2">
-          <label>Stroke width <input id="p-stroke-width" type="number" min="0" max="40" step="1"></label>
-          <label>Corner radius <input id="p-radius" type="number" min="0" max="200" step="1"></label>
-        </div>
-        <label class="wide">Opacity <span class="range-row"><input id="p-opacity" type="range" min="0" max="100" step="1"><output id="p-opacity-out">100%</output></span></label>
-        <div id="text-props">
-          <label class="wide">Text <textarea id="p-text" rows="3"></textarea></label>
-          <div class="grid2">
-            <label>Font size <input id="p-font-size" type="number" min="6" max="240" step="1"></label>
-            <label>Font weight
-              <select id="p-font-weight">
-                <option value="400">Regular 400</option>
-                <option value="500">Medium 500</option>
-                <option value="600">Semibold 600</option>
-                <option value="700">Bold 700</option>
-                <option value="800">Extra bold 800</option>
-              </select>
-            </label>
+      <div class="panel-head"><h2>Properties</h2><span id="selection-info" class="count-badge"></span></div>
+
+      <div id="no-selection">
+        <p>Select an element to edit it, or pick a tool and drag on the canvas.</p>
+        <ul class="tips">
+          <li><kbd>Shift</kbd>-click selects several layers</li>
+          <li>Drag near another layer to snap to it</li>
+          <li>Drop or paste (<kbd>Ctrl+V</kbd>) an image</li>
+        </ul>
+      </div>
+
+      <div id="multi-props" hidden>
+        <p class="multi-summary"><strong id="multi-count"></strong> layers selected</p>
+        <div class="prop-group">
+          <h3>Align</h3>
+          <div class="align-grid" role="group" aria-label="Align selected layers">
+            <button data-align="left" title="Align left"><svg class="icon"><use href="#i-align-left"/></svg></button>
+            <button data-align="center" title="Align horizontal centre"><svg class="icon"><use href="#i-align-center"/></svg></button>
+            <button data-align="right" title="Align right"><svg class="icon"><use href="#i-align-right"/></svg></button>
+            <button data-align="top" title="Align top"><svg class="icon"><use href="#i-align-top"/></svg></button>
+            <button data-align="middle" title="Align vertical middle"><svg class="icon"><use href="#i-align-middle"/></svg></button>
+            <button data-align="bottom" title="Align bottom"><svg class="icon"><use href="#i-align-bottom"/></svg></button>
           </div>
-        </div>
-        <div class="align-block">
-          <span class="align-label">Align to frame / canvas</span>
-          <div class="align-grid" role="group" aria-label="Align selected layer">
-            <button data-align="left" title="Align left">⇤ Left</button>
-            <button data-align="center" title="Align horizontal centre">↔ Centre</button>
-            <button data-align="right" title="Align right">Right ⇥</button>
-            <button data-align="top" title="Align top">⤒ Top</button>
-            <button data-align="middle" title="Align vertical middle">↕ Middle</button>
-            <button data-align="bottom" title="Align bottom">Bottom ⤓</button>
+          <div class="distribute-row">
+            <button id="btn-dist-h" class="btn btn-quiet btn-block"><svg class="icon"><use href="#i-dist-h"/></svg>Distribute horizontally</button>
+            <button id="btn-dist-v" class="btn btn-quiet btn-block"><svg class="icon"><use href="#i-dist-v"/></svg>Distribute vertically</button>
           </div>
-        </div>
-        <div id="image-props" hidden>
-          <p class="prop-note">Image is stored inside the design JSON as a data URL, so exports stay self-contained. Images larger than 1600px are downscaled on import to keep files and autosave fast.</p>
-          <button id="btn-replace-image" class="wide-btn">Replace image…</button>
         </div>
         <div class="prop-actions">
-          <button id="btn-copy" title="Copy layer (Ctrl+C)">Copy</button>
-          <button id="btn-duplicate" title="Duplicate (Ctrl+D)">Duplicate</button>
-          <button id="btn-delete" class="danger" title="Delete (Delete)">Delete</button>
+          <button id="btn-multi-duplicate" class="btn btn-quiet"><svg class="icon"><use href="#i-duplicate"/></svg>Duplicate</button>
+          <button id="btn-multi-delete" class="btn btn-danger-quiet"><svg class="icon"><use href="#i-trash"/></svg>Delete</button>
         </div>
       </div>
-      <label class="wide canvas-bg">Canvas background
-        <span class="color-row"><input id="p-canvas-bg" type="color" value="#e8eaed"><input id="p-canvas-bg-text" type="text" value="#e8eaed" spellcheck="false"></span>
-      </label>
+
+      <div id="props" hidden>
+        <label class="field field-name"><span class="field-label">Name</span><input id="p-name" type="text" spellcheck="false"></label>
+
+        <div class="prop-group">
+          <h3>Position &amp; size</h3>
+          <div class="grid2">
+            <label class="field"><span class="field-prefix">X</span><input id="p-x" type="number" step="1"></label>
+            <label class="field"><span class="field-prefix">Y</span><input id="p-y" type="number" step="1"></label>
+            <label class="field"><span class="field-prefix">W</span><input id="p-w" type="number" step="1" min="1"></label>
+            <label class="field"><span class="field-prefix">H</span><input id="p-h" type="number" step="1" min="1"></label>
+          </div>
+        </div>
+
+        <div class="prop-group" id="text-props">
+          <h3>Text</h3>
+          <label class="field"><textarea id="p-text" rows="3" aria-label="Text content"></textarea></label>
+          <div class="grid2">
+            <label class="field"><span class="field-prefix">Size</span><input id="p-font-size" type="number" min="6" max="240" step="1"></label>
+            <label class="field"><select id="p-font-weight" aria-label="Font weight">
+              <option value="400">Regular</option>
+              <option value="500">Medium</option>
+              <option value="600">Semibold</option>
+              <option value="700">Bold</option>
+              <option value="800">Extra bold</option>
+            </select></label>
+          </div>
+          <div class="segmented" role="group" aria-label="Text alignment">
+            <button data-text-align="left" title="Align text left"><svg class="icon"><use href="#i-align-left"/></svg></button>
+            <button data-text-align="center" title="Centre text"><svg class="icon"><use href="#i-align-center"/></svg></button>
+            <button data-text-align="right" title="Align text right"><svg class="icon"><use href="#i-align-right"/></svg></button>
+          </div>
+        </div>
+
+        <div class="prop-group">
+          <h3>Appearance</h3>
+          <div class="color-field">
+            <span class="field-label">Fill</span>
+            <span class="color-row">
+              <input id="p-fill" type="color" aria-label="Fill colour">
+              <input id="p-fill-text" type="text" spellcheck="false" aria-label="Fill hex">
+            </span>
+          </div>
+          <div id="palette" aria-label="Colour palette"></div>
+          <div id="recent-colors" aria-label="Recent colours"></div>
+          <div class="color-field">
+            <span class="field-label">Stroke</span>
+            <span class="color-row">
+              <input id="p-stroke" type="color" aria-label="Stroke colour">
+              <input id="p-stroke-text" type="text" spellcheck="false" aria-label="Stroke hex">
+            </span>
+          </div>
+          <div class="grid2">
+            <label class="field"><span class="field-prefix">Stroke</span><input id="p-stroke-width" type="number" min="0" max="40" step="1"></label>
+            <label class="field"><span class="field-prefix">Radius</span><input id="p-radius" type="number" min="0" max="200" step="1"></label>
+          </div>
+          <label class="field opacity-field"><span class="field-label">Opacity</span>
+            <span class="range-row"><input id="p-opacity" type="range" min="0" max="100" step="1"><output id="p-opacity-out">100%</output></span>
+          </label>
+        </div>
+
+        <div class="prop-group">
+          <h3>Align to frame</h3>
+          <div class="align-grid" role="group" aria-label="Align selected layer">
+            <button data-align="left" title="Align left"><svg class="icon"><use href="#i-align-left"/></svg></button>
+            <button data-align="center" title="Align horizontal centre"><svg class="icon"><use href="#i-align-center"/></svg></button>
+            <button data-align="right" title="Align right"><svg class="icon"><use href="#i-align-right"/></svg></button>
+            <button data-align="top" title="Align top"><svg class="icon"><use href="#i-align-top"/></svg></button>
+            <button data-align="middle" title="Align vertical middle"><svg class="icon"><use href="#i-align-middle"/></svg></button>
+            <button data-align="bottom" title="Align bottom"><svg class="icon"><use href="#i-align-bottom"/></svg></button>
+          </div>
+        </div>
+
+        <div id="image-props" class="prop-group" hidden>
+          <h3>Image</h3>
+          <p class="prop-note">Stored inside the design JSON as a data URL, so exports stay self-contained. Images over 1600px are downscaled on import.</p>
+          <button id="btn-replace-image" class="btn btn-quiet btn-block">Replace image…</button>
+        </div>
+
+        <div class="prop-actions">
+          <button id="btn-copy" class="btn btn-quiet" title="Copy layer (Ctrl+C)"><svg class="icon"><use href="#i-copy"/></svg>Copy</button>
+          <button id="btn-duplicate" class="btn btn-quiet" title="Duplicate (Ctrl+D)"><svg class="icon"><use href="#i-duplicate"/></svg>Duplicate</button>
+          <button id="btn-delete" class="btn btn-danger-quiet" title="Delete (Delete)"><svg class="icon"><use href="#i-trash"/></svg>Delete</button>
+        </div>
+      </div>
+
+      <div class="prop-group canvas-group">
+        <h3>Canvas</h3>
+        <div class="color-field">
+          <span class="field-label">Background</span>
+          <span class="color-row">
+            <input id="p-canvas-bg" type="color" value="#eef1f6" aria-label="Canvas background colour">
+            <input id="p-canvas-bg-text" type="text" value="#eef1f6" spellcheck="false" aria-label="Canvas background hex">
+          </span>
+        </div>
+      </div>
     </section>
-    <section class="panel shortcuts">
-      <h2>Shortcuts</h2>
-      <p><kbd>V</kbd> select · <kbd>F</kbd> frame · <kbd>R</kbd> rect · <kbd>O</kbd> circle · <kbd>T</kbd> text · <kbd>L</kbd> line · <kbd>H</kbd> pan</p>
-      <p><kbd>Ctrl+C</kbd>/<kbd>Ctrl+V</kbd> copy/paste layer or paste image · <kbd>Ctrl+D</kbd> duplicate</p>
-      <p><kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> undo/redo · <kbd>Ctrl+S</kbd> export JSON · <kbd>Del</kbd> delete · arrows nudge (Shift = 10)</p>
-    </section>
+    <p class="panel-foot sidebar-foot">Sketchlane v0.4.0 · multi-select, snap guides,<br>palette &amp; presentation mode. Press <kbd>?</kbd> for shortcuts.</p>
   </aside>
 </main>
 
 <footer id="statusbar">
   <span id="status">Ready. Your design never leaves this browser.</span>
-  <span>Open source (MIT) · <a href="https://devbysaif.in" target="_blank" rel="noopener">devbysaif.in</a></span>
+  <span class="status-right">
+    <span class="status-meta">Open source (MIT) · <a href="https://devbysaif.in" target="_blank" rel="noopener">devbysaif.in</a></span>
+    <button id="btn-shortcuts" class="icon-btn icon-btn-sm" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="icon"><use href="#i-keyboard"/></svg></button>
+  </span>
 </footer>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<div id="templates-modal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="templates-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="templates-title">Start from a template</h2>
+        <p>Every element stays editable. Loading replaces the current design (undo brings it back).</p>
+      </div>
+      <button class="icon-btn" data-close-modal aria-label="Close templates"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="template-grid"></div>
+  </div>
+</div>
+
+<div id="shortcuts-modal" class="modal-backdrop" hidden>
+  <div class="modal modal-narrow" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-head">
+      <div><h2 id="shortcuts-title">Keyboard shortcuts</h2></div>
+      <button class="icon-btn" data-close-modal aria-label="Close shortcuts"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="shortcut-list">
+      <div><span>Select / Pan / Frame / Rect / Ellipse / Line / Text</span><span><kbd>V</kbd> <kbd>H</kbd> <kbd>F</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>L</kbd> <kbd>T</kbd></span></div>
+      <div><span>Multi-select</span><span><kbd>Shift</kbd>-click</span></div>
+      <div><span>Copy / paste layer or image</span><span><kbd>Ctrl+C</kbd> <kbd>Ctrl+V</kbd></span></div>
+      <div><span>Duplicate</span><span><kbd>Ctrl+D</kbd></span></div>
+      <div><span>Undo / redo</span><span><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd></span></div>
+      <div><span>Export design JSON</span><span><kbd>Ctrl+S</kbd></span></div>
+      <div><span>Delete selection</span><span><kbd>Del</kbd></span></div>
+      <div><span>Nudge (Shift = 10px)</span><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></span></div>
+      <div><span>Fit to screen</span><span><kbd>Shift+1</kbd></span></div>
+      <div><span>Presentation mode</span><span><kbd>P</kbd></span></div>
+      <div><span>Close dialog / exit presentation</span><span><kbd>Esc</kbd></span></div>
+    </div>
+  </div>
+</div>
 
 <script src="js/templates.js"></script>
 <script src="js/app.js"></script>
