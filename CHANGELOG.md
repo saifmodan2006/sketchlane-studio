@@ -10,6 +10,24 @@ The format is based on the Keep a Changelog approach: changes are grouped under 
 
 - Nothing yet. Add a short entry here with your pull request.
 
+## [0.3.0] - 2026-12-30
+
+The editor grows up: real images, copy/paste, align tools, three templates people actually ask for, and a full UI polish pass across every section.
+
+### Added
+
+- **Image elements** — add via the Image toolbar button, drag & drop onto the canvas, or paste (`Ctrl+V`) from the clipboard. Stored as a data URL (`type: "image"`, `src`) inside the design JSON; selectable, draggable, resizable, layerable, with opacity/radius/stroke in Properties and a Replace image action. Included in SVG (`<image>` with rounded-corner clip) and PNG export. Images larger than 1600px are downscaled on import so design files and autosave stay light.
+- **Copy/paste layers** — `Ctrl+C` copies the selected layer (internal clipboard, a local fallback that survives across designs, and system-clipboard JSON when allowed); `Ctrl+V` pastes it offset by 24px with a new id. Pasting an image works when no layer is copied, and text editing paste is never hijacked.
+- **Align tools** — left, centre, right, top, middle, and bottom in the Properties panel, relative to the frame containing the layer or the canvas bounds. Undoable.
+- **Templates** — YouTube thumbnail (1280×720), LinkedIn banner (1584×396, text clear of the profile photo), and pricing cards (Starter / Pro / Team).
+
+### Changed
+
+- Full UI/design polish pass: header, toolbar, canvas, layers, properties, shortcuts, status bar, buttons/inputs/selects, scrollbars, focus states, empty state, drag-over drop feedback, and responsive behaviour — consistent tokens, spacing, and typography.
+- Starter design redesigned as a polished landing hero with a product-preview card, so first load shows what the editor can do.
+- `docs/preview.svg` redrawn as a richer original editor preview for the README.
+- Design format docs now specify the `image` type and `src` field (compatible addition within format version 1; only `data:image/` URLs are kept on import — designs never load remote resources).
+
 ## [0.2.0] - 2026-12-30
 
 The Agent Skills library grows from five design-leaning skills to **25 skills across everything builders use day to day** — design, frontend, backend, data, AI, automation, quality, DevOps, growth, and freelance business. Every skill is original writing for this project, in the same format: when to use it, a practical workflow, a checklist, a quality bar, and common mistakes.

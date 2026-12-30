@@ -5,6 +5,9 @@
   "use strict";
 
   var STORAGE_KEY = "sketchlane-doc-v1";
+  var CLIPBOARD_KEY = "sketchlane-clipboard-v1";
+  var MAX_IMAGE_PX = 1600;
+  var layerClipboard = null, pasteCount = 0, replaceImageId = null;
   var $ = function (id) { return document.getElementById(id); };
   var viewport = $("viewport"), world = $("world"), layersEl = $("layers");
   var statusEl = $("status"), saveStateEl = $("save-state");
@@ -33,7 +36,7 @@
       canvas: { background: (raw.canvas && raw.canvas.background) || "#e8eaed" },
       elements: raw.elements.map(function (e) {
         return {
-          id: e.id || uid(), type: ["frame", "rect", "circle", "line", "text"].indexOf(e.type) >= 0 ? e.type : "rect",
+          id: e.id || uid(), type: ["frame", "rect", "circle", "line", "text", "image"].indexOf(e.type) >= 0 ? e.type : "rect",
           name: e.name || e.type || "Element",
           x: +e.x || 0, y: +e.y || 0,
           width: Math.max(1, +e.width || 100), height: Math.max(1, +e.height || 100),
@@ -42,7 +45,8 @@
           opacity: e.opacity == null ? 1 : Math.min(1, Math.max(0, +e.opacity)),
           radius: +e.radius || 0, text: e.text || "",
           fontSize: +e.fontSize || 16, fontWeight: +e.fontWeight || 400,
-          visible: e.visible !== false, locked: !!e.locked
+          visible: e.visible !== false, locked: !!e.locked,
+          src: (typeof e.src === "string" && /^data:image\//.test(e.src)) ? e.src : ""
         };
       })
     };
@@ -64,7 +68,8 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
       saveStateEl.textContent = "Local-first · autosaved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     } catch (err) {
-      saveStateEl.textContent = "Autosave unavailable in this browser";
+      saveStateEl.textContent = "Autosave full — export JSON to keep this design";
+      setStatus("Browser storage is full (large images?). Export JSON now so you do not lose work.");
     }
   }
 
@@ -112,7 +117,23 @@
     node.style.left = e.x + "px"; node.style.top = e.y + "px";
     node.style.width = e.width + "px"; node.style.height = e.height + "px";
     node.style.opacity = e.opacity;
-    if (e.type === "text") {
+    if (e.type === "image") {
+      node.style.borderRadius = e.radius + "px";
+      node.style.overflow = "hidden";
+      node.style.background = "#e2e8f0";
+      if (e.strokeWidth > 0) node.style.border = e.strokeWidth + "px solid " + e.stroke;
+      if (e.src) {
+        var img = document.createElement("img");
+        img.src = e.src; img.alt = e.name; img.draggable = false;
+        img.style.width = "100%"; img.style.height = "100%";
+        img.style.objectFit = "cover"; img.style.display = "block"; img.style.pointerEvents = "none";
+        node.appendChild(img);
+      } else {
+        node.textContent = "▣ Image";
+        node.style.display = "flex"; node.style.alignItems = "center"; node.style.justifyContent = "center";
+        node.style.color = "#64748b"; node.style.fontSize = "15px";
+      }
+    } else if (e.type === "text") {
       node.textContent = e.text;
       node.style.color = e.fill;
       node.style.fontSize = e.fontSize + "px";
@@ -162,7 +183,7 @@
     world.appendChild(box);
   }
 
-  var ICONS = { frame: "▭", rect: "■", circle: "●", line: "╱", text: "T" };
+  var ICONS = { frame: "▭", rect: "■", circle: "●", line: "╱", text: "T", image: "▣" };
   function renderLayers() {
     layersEl.innerHTML = "";
     doc.elements.slice().reverse().forEach(function (e) {
@@ -199,6 +220,7 @@
     $("p-opacity").value = Math.round(e.opacity * 100);
     $("p-opacity-out").textContent = Math.round(e.opacity * 100) + "%";
     $("text-props").style.display = e.type === "text" ? "" : "none";
+    $("image-props").hidden = e.type !== "image";
     if (e.type === "text") {
       $("p-text").value = e.text;
       $("p-font-size").value = e.fontSize;
@@ -254,7 +276,8 @@
     rect: { name: "Rectangle", fill: "#38bdf8", radius: 8 },
     circle: { name: "Circle", fill: "#f59e0b", radius: 0 },
     line: { name: "Line", fill: "#111827", stroke: "#111827", strokeWidth: 4, radius: 0 },
-    text: { name: "Text", fill: "#111827", radius: 0, text: "Type something", fontSize: 28, fontWeight: 600 }
+    text: { name: "Text", fill: "#111827", radius: 0, text: "Type something", fontSize: 28, fontWeight: 600 },
+    image: { name: "Image", fill: "#e2e8f0", radius: 12 }
   };
   function createElement(type, x, y, width, height) {
     var d = DEFAULTS[type];
@@ -264,7 +287,7 @@
       fill: d.fill, stroke: d.stroke || "#111827", strokeWidth: d.strokeWidth || 0,
       opacity: 1, radius: d.radius || 0, text: d.text || "",
       fontSize: d.fontSize || 16, fontWeight: d.fontWeight || 400,
-      visible: true, locked: false
+      visible: true, locked: false, src: ""
     };
     doc.elements.push(e);
     selectedId = e.id;
@@ -293,6 +316,127 @@
     pushHistory();
     var tmp = doc.elements[i]; doc.elements[i] = doc.elements[j]; doc.elements[j] = tmp;
     commit();
+  }
+
+
+  /* ---------- images ---------- */
+  function viewportCentre() {
+    var r = viewport.getBoundingClientRect();
+    return toWorld(r.left + r.width / 2, r.top + r.height / 2);
+  }
+  function addImageElement(src, naturalW, naturalH, at, name) {
+    var maxW = 520, scale = Math.min(1, maxW / Math.max(1, naturalW));
+    var w = Math.max(40, Math.round(naturalW * scale)), h = Math.max(40, Math.round(naturalH * scale));
+    var c = at || viewportCentre();
+    pushHistory();
+    if (replaceImageId && byId(replaceImageId)) {
+      var target = byId(replaceImageId);
+      target.src = src; target.width = w; target.height = h;
+      if (name) target.name = name;
+      selectedId = target.id; replaceImageId = null;
+      commit("Image replaced.");
+      return target;
+    }
+    var e = createElement("image", Math.round(c.x - w / 2), Math.round(c.y - h / 2), w, h);
+    e.src = src; if (name) e.name = name;
+    commit("Image added — drag to move, handles to resize, align it from Properties.");
+    return e;
+  }
+  function importImageFile(file, at) {
+    if (!file || !/^image\//.test(file.type || "")) { setStatus("That file is not an image."); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
+        var name = (file.name || "Image").replace(/\.[a-z0-9]+$/i, "") || "Image";
+        if (Math.max(nw, nh) > MAX_IMAGE_PX) {
+          var k = MAX_IMAGE_PX / Math.max(nw, nh);
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.round(nw * k); canvas.height = Math.round(nh * k);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          var type = /jpeg|webp/.test(file.type) ? file.type : "image/png";
+          addImageElement(canvas.toDataURL(type, 0.92), canvas.width, canvas.height, at, name);
+          setStatus("Large image downscaled to " + canvas.width + "×" + canvas.height + "px (max " + MAX_IMAGE_PX + "px) so the design file stays light.");
+        } else {
+          addImageElement(reader.result, nw, nh, at, name);
+        }
+      };
+      img.onerror = function () { setStatus("Could not read that image."); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ---------- copy / paste layers ---------- */
+  function copySelected() {
+    var e = selected(); if (!e) { setStatus("Select a layer first, then Ctrl+C."); return false; }
+    layerClipboard = clone(e); pasteCount = 0;
+    var payload = JSON.stringify({ format: "sketchlane-element", version: 1, element: e });
+    try { localStorage.setItem(CLIPBOARD_KEY, payload); } catch (err) { /* image layers may exceed quota; in-memory copy still works */ }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).catch(function () { /* internal clipboard still works */ });
+    }
+    setStatus("Copied “" + e.name + "” — Ctrl+V pastes it here or in another design.");
+    return true;
+  }
+  function readLayerClipboard() {
+    if (layerClipboard) return layerClipboard;
+    try {
+      var raw = JSON.parse(localStorage.getItem(CLIPBOARD_KEY) || "null");
+      if (raw && raw.format === "sketchlane-element" && raw.element) return raw.element;
+    } catch (err) { /* ignore */ }
+    return null;
+  }
+  function pasteLayer() {
+    var srcEl = readLayerClipboard(); if (!srcEl) return false;
+    pushHistory();
+    pasteCount += 1;
+    var copy = normalize({ elements: [clone(srcEl)] }).elements[0];
+    copy.id = uid(); copy.locked = false; copy.visible = true;
+    copy.x += 24 * pasteCount; copy.y += 24 * pasteCount;
+    doc.elements.push(copy);
+    selectedId = copy.id;
+    commit("Pasted “" + copy.name + "”.");
+    return true;
+  }
+
+  /* ---------- align tools ---------- */
+  function alignReference(e) {
+    var cx = e.x + e.width / 2, cy = e.y + e.height / 2;
+    var frames = doc.elements.filter(function (f) {
+      return f.type === "frame" && f.id !== e.id && f.visible &&
+        cx >= f.x && cx <= f.x + f.width && cy >= f.y && cy <= f.y + f.height;
+    });
+    if (frames.length) {
+      frames.sort(function (a, b) { return a.width * a.height - b.width * b.height; });
+      return { box: frames[0], label: "“" + frames[0].name + "”" };
+    }
+    var others = doc.elements.filter(function (x) { return x.visible && x.id !== e.id; });
+    if (!others.length) return null;
+    var x1 = Math.min.apply(null, others.map(function (x) { return x.x; }));
+    var y1 = Math.min.apply(null, others.map(function (x) { return x.y; }));
+    var x2 = Math.max.apply(null, others.map(function (x) { return x.x + x.width; }));
+    var y2 = Math.max.apply(null, others.map(function (x) { return x.y + x.height; }));
+    return { box: { x: x1, y: y1, width: x2 - x1, height: y2 - y1 }, label: "the canvas" };
+  }
+  function alignSelected(mode) {
+    var e = selected(); if (!e) return;
+    var ref = alignReference(e);
+    if (!ref) { setStatus("Nothing to align to yet — add a frame first."); return; }
+    var b = ref.box, nx = e.x, ny = e.y;
+    if (mode === "left") nx = b.x;
+    else if (mode === "center") nx = b.x + (b.width - e.width) / 2;
+    else if (mode === "right") nx = b.x + b.width - e.width;
+    else if (mode === "top") ny = b.y;
+    else if (mode === "middle") ny = b.y + (b.height - e.height) / 2;
+    else if (mode === "bottom") ny = b.y + b.height - e.height;
+    if (Math.round(nx) === Math.round(e.x) && Math.round(ny) === Math.round(e.y)) {
+      setStatus("Already aligned to " + ref.label + "."); return;
+    }
+    pushHistory();
+    e.x = Math.round(nx); e.y = Math.round(ny);
+    commit("Aligned “" + e.name + "” to " + ref.label + ".");
   }
 
   /* ---------- pointer interaction ---------- */
@@ -417,6 +561,53 @@
   $("btn-redo").addEventListener("click", redo);
   $("btn-delete").addEventListener("click", deleteSelected);
   $("btn-duplicate").addEventListener("click", duplicateSelected);
+  $("btn-copy").addEventListener("click", copySelected);
+  document.querySelectorAll("[data-align]").forEach(function (b) {
+    b.addEventListener("click", function () { alignSelected(b.dataset.align); });
+  });
+  $("btn-image").addEventListener("click", function () { replaceImageId = null; $("file-image").click(); });
+  $("btn-replace-image").addEventListener("click", function () {
+    var e = selected(); replaceImageId = e ? e.id : null; $("file-image").click();
+  });
+  $("file-image").addEventListener("change", function (ev) {
+    var file = ev.target.files[0]; ev.target.value = "";
+    if (file) importImageFile(file);
+    else replaceImageId = null;
+  });
+
+  /* drag & drop images onto the canvas */
+  ["dragenter", "dragover"].forEach(function (name) {
+    viewport.addEventListener(name, function (ev) { ev.preventDefault(); viewport.classList.add("drag-over"); });
+  });
+  ["dragleave", "drop"].forEach(function (name) {
+    viewport.addEventListener(name, function (ev) { ev.preventDefault(); viewport.classList.remove("drag-over"); });
+  });
+  viewport.addEventListener("drop", function (ev) {
+    var files = ev.dataTransfer && ev.dataTransfer.files;
+    if (!files || !files.length) return;
+    var at = toWorld(ev.clientX, ev.clientY), placed = 0;
+    Array.prototype.forEach.call(files, function (file) {
+      if (/^image\//.test(file.type || "")) {
+        importImageFile(file, { x: at.x + placed * 28, y: at.y + placed * 28 });
+        placed += 1;
+      }
+    });
+    if (!placed) setStatus("Drop an image file to add it to the design.");
+  });
+
+  /* paste: layer clipboard first, otherwise a pasted image; never hijack text editing */
+  document.addEventListener("paste", function (ev) {
+    var tag = (ev.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select" || ev.target.isContentEditable) return;
+    if (readLayerClipboard()) { ev.preventDefault(); pasteLayer(); return; }
+    var items = (ev.clipboardData && ev.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (/^image\//.test(items[i].type || "")) {
+        var file = items[i].getAsFile();
+        if (file) { ev.preventDefault(); importImageFile(file); return; }
+      }
+    }
+  });
 
   $("template-select").addEventListener("change", function (ev) {
     var key = ev.target.value;
@@ -535,6 +726,13 @@
       var stroke = e.strokeWidth > 0 ? ' stroke="' + esc(e.stroke) + '" stroke-width="' + e.strokeWidth + '"' : "";
       if (e.type === "circle") {
         parts.push('<ellipse cx="' + (e.x + e.width / 2) + '" cy="' + (e.y + e.height / 2) + '" rx="' + e.width / 2 + '" ry="' + e.height / 2 + '" fill="' + esc(e.fill) + '"' + stroke + common + "/>");
+      } else if (e.type === "image") {
+        if (e.src) {
+          var clipId = "clip-" + esc(e.id);
+          parts.push('<clipPath id="' + clipId + '"><rect x="' + e.x + '" y="' + e.y + '" width="' + e.width + '" height="' + e.height + '" rx="' + e.radius + '"/></clipPath>');
+          parts.push('<image href="' + esc(e.src) + '" x="' + e.x + '" y="' + e.y + '" width="' + e.width + '" height="' + e.height + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + clipId + ')"' + common + "/>");
+          if (e.strokeWidth > 0) parts.push('<rect x="' + e.x + '" y="' + e.y + '" width="' + e.width + '" height="' + e.height + '" rx="' + e.radius + '" fill="none"' + stroke + common + "/>");
+        }
       } else if (e.type === "line") {
         parts.push('<rect x="' + e.x + '" y="' + e.y + '" width="' + e.width + '" height="' + e.height + '" rx="' + Math.min(e.height / 2, 999) + '" fill="' + esc(e.strokeWidth ? e.stroke : e.fill) + '"' + common + "/>");
       } else if (e.type === "text") {
@@ -607,6 +805,7 @@
     if ((ev.ctrlKey || ev.metaKey) && key === "z" && !ev.shiftKey) { ev.preventDefault(); undo(); }
     else if ((ev.ctrlKey || ev.metaKey) && (key === "y" || (key === "z" && ev.shiftKey))) { ev.preventDefault(); redo(); }
     else if ((ev.ctrlKey || ev.metaKey) && key === "d") { ev.preventDefault(); duplicateSelected(); }
+    else if ((ev.ctrlKey || ev.metaKey) && key === "c") { if (selected()) { ev.preventDefault(); copySelected(); } }
     else if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); deleteSelected(); }
     else if (key === "v") setTool("select");
     else if (key === "h") setTool("hand");

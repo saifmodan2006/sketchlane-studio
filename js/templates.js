@@ -9,7 +9,7 @@
       id: "tpl-" + (++n), type: type, name: name, x: x, y: y,
       width: width, height: height, fill: "#ffffff", stroke: "#111827",
       strokeWidth: 0, opacity: 1, radius: 0, text: "", fontSize: 16,
-      fontWeight: 400, visible: true, locked: false
+      fontWeight: 400, visible: true, locked: false, src: ""
     };
     if (extra) for (var k in extra) base[k] = extra[k];
     return base;
@@ -20,16 +20,34 @@
 
   function starter() {
     n = 0;
-    return doc("Welcome to Sketchlane", "#e8eaed", [
-      el("frame", "Welcome frame", 0, 0, 720, 480, { fill: "#ffffff", radius: 16 }),
-      el("rect", "Accent bar", 0, 0, 720, 10, { fill: "#38bdf8" }),
-      el("text", "Headline", 48, 56, 620, 110, { text: "Design in your browser.\nOwn your files.", fontSize: 44, fontWeight: 800, fill: "#111827" }),
-      el("text", "Subcopy", 48, 186, 560, 72, { text: "Sketchlane Studio is a local-first, open-source design editor. No account, no upload — your work autosaves on this device and exports as open JSON, SVG or PNG.", fontSize: 17, fill: "#475569" }),
-      el("rect", "Primary button", 48, 286, 190, 52, { fill: "#111827", radius: 12 }),
-      el("text", "Button label", 48, 300, 190, 28, { text: "Start designing", fontSize: 16, fontWeight: 700, fill: "#ffffff" }),
-      el("circle", "Sun", 560, 300, 96, 96, { fill: "#f59e0b" }),
-      el("rect", "Card", 48, 378, 300, 64, { fill: "#f1f5f9", radius: 12 }),
-      el("text", "Card text", 68, 394, 264, 40, { text: "Try it: press R, drag a rectangle, then Ctrl+S to export JSON.", fontSize: 14, fill: "#334155" })
+    return doc("Welcome to Sketchlane", "#dfe5ec", [
+      el("frame", "Landing frame", 0, 0, 960, 600, { fill: "#0f172a", radius: 20 }),
+      el("circle", "Glow", 700, -180, 420, 420, { fill: "#164e63" }),
+      el("circle", "Glow small", -90, 430, 260, 260, { fill: "#1e293b" }),
+      el("text", "Logo", 48, 34, 240, 32, { text: "◆ Sketchlane", fontSize: 22, fontWeight: 800, fill: "#ffffff" }),
+      el("text", "Nav", 560, 40, 352, 26, { text: "Templates    Skills    Export    GitHub", fontSize: 15, fill: "#94a3b8" }),
+      el("rect", "Eyebrow pill", 48, 116, 252, 32, { fill: "#0c2d3f", radius: 16 }),
+      el("text", "Eyebrow", 66, 123, 230, 20, { text: "●  LOCAL-FIRST · OPEN SOURCE", fontSize: 12, fontWeight: 700, fill: "#38bdf8" }),
+      el("text", "Headline", 48, 166, 540, 128, { text: "Design in your browser.\nOwn your files.", fontSize: 48, fontWeight: 800, fill: "#ffffff" }),
+      el("text", "Subcopy", 48, 308, 500, 66, { text: "No account, no upload, no subscription. Sketch a screen or social post, drop in an image, align it in one click — then export open JSON, SVG or PNG.", fontSize: 17, fill: "#cbd5e1" }),
+      el("rect", "Primary button", 48, 398, 196, 54, { fill: "#38bdf8", radius: 14 }),
+      el("text", "Button label", 48, 414, 196, 26, { text: "Start designing", fontSize: 16, fontWeight: 700, fill: "#082f49" }),
+      el("rect", "Secondary button", 260, 398, 176, 54, { fill: "#1e293b", stroke: "#334155", strokeWidth: 1, radius: 14 }),
+      el("text", "Secondary label", 260, 414, 176, 26, { text: "Browse templates", fontSize: 15, fontWeight: 600, fill: "#e2e8f0" }),
+      el("text", "Hint", 48, 482, 520, 24, { text: "Try it: drop an image here, press Ctrl+C / Ctrl+V, then align it from Properties.", fontSize: 14, fill: "#7dd3fc" }),
+      el("rect", "Preview card", 616, 150, 296, 330, { fill: "#ffffff", radius: 20 }),
+      el("rect", "Preview header", 616, 150, 296, 52, { fill: "#f1f5f9", radius: 20 }),
+      el("circle", "Dot red", 640, 168, 14, 14, { fill: "#f87171" }),
+      el("circle", "Dot amber", 664, 168, 14, 14, { fill: "#fbbf24" }),
+      el("circle", "Dot green", 688, 168, 14, 14, { fill: "#34d399" }),
+      el("text", "Preview title", 640, 224, 240, 30, { text: "Weekly signups", fontSize: 19, fontWeight: 700, fill: "#111827" }),
+      el("text", "Preview value", 640, 258, 180, 52, { text: "12,480", fontSize: 40, fontWeight: 800, fill: "#0284c7" }),
+      el("rect", "Bar 1", 648, 392, 34, 52, { fill: "#bae6fd", radius: 7 }),
+      el("rect", "Bar 2", 696, 368, 34, 76, { fill: "#7dd3fc", radius: 7 }),
+      el("rect", "Bar 3", 744, 344, 34, 100, { fill: "#38bdf8", radius: 7 }),
+      el("rect", "Bar 4", 792, 318, 34, 126, { fill: "#f59e0b", radius: 7 }),
+      el("rect", "Bar 5", 840, 332, 34, 112, { fill: "#0284c7", radius: 7 }),
+      el("line", "Chart baseline", 640, 446, 248, 3, { fill: "#e2e8f0", stroke: "#e2e8f0", strokeWidth: 3 })
     ]);
   }
 
@@ -100,6 +118,59 @@
     ]);
   }
 
+
+  function youtube() {
+    n = 0;
+    return doc("YouTube thumbnail", "#dfe5ec", [
+      el("frame", "Thumbnail 1280×720", 0, 0, 1280, 720, { fill: "#111827" }),
+      el("circle", "Glow", 880, -220, 620, 620, { fill: "#7f1d1d" }),
+      el("rect", "Accent bar", 0, 664, 1280, 56, { fill: "#dc2626" }),
+      el("text", "Kicker", 72, 72, 520, 40, { text: "NEW VIDEO", fontSize: 30, fontWeight: 800, fill: "#fbbf24" }),
+      el("text", "Headline", 72, 140, 820, 300, { text: "I built an app\nin one weekend", fontSize: 96, fontWeight: 800, fill: "#ffffff" }),
+      el("text", "Subcopy", 72, 472, 720, 80, { text: "Full build, honest mistakes, and what I would do differently.", fontSize: 34, fill: "#cbd5e1" }),
+      el("circle", "Play button", 980, 250, 180, 180, { fill: "#dc2626" }),
+      el("text", "Play icon", 980, 292, 180, 90, { text: "▶", fontSize: 76, fontWeight: 800, fill: "#ffffff" }),
+      el("text", "Bar label", 72, 678, 900, 32, { text: "WATCH THE FULL BUILD  →", fontSize: 26, fontWeight: 800, fill: "#ffffff" })
+    ]);
+  }
+
+  function linkedin() {
+    n = 0;
+    return doc("LinkedIn banner", "#dfe5ec", [
+      el("frame", "Banner 1584×396", 0, 0, 1584, 396, { fill: "#0f172a" }),
+      el("circle", "Glow", 1180, -260, 560, 560, { fill: "#164e63" }),
+      el("rect", "Accent bar", 0, 384, 1584, 12, { fill: "#38bdf8" }),
+      el("text", "Name", 560, 92, 900, 84, { text: "Your Name", fontSize: 68, fontWeight: 800, fill: "#ffffff" }),
+      el("text", "Role", 564, 192, 900, 44, { text: "Full Stack AI Engineer · I build automations & AI products", fontSize: 30, fontWeight: 600, fill: "#7dd3fc" }),
+      el("text", "Detail", 564, 256, 900, 38, { text: "Open to freelance projects  ·  yoursite.example", fontSize: 24, fill: "#94a3b8" }),
+      el("text", "Note", 64, 330, 420, 28, { text: "← profile photo sits here", fontSize: 20, fill: "#64748b" })
+    ]);
+  }
+
+  function pricing() {
+    n = 0;
+    function card(x, title, price, features, dark) {
+      var fg = dark ? "#ffffff" : "#111827", sub = dark ? "#cbd5e1" : "#475569";
+      return [
+        el("rect", title + " card", x, 210, 320, 460, { fill: dark ? "#111827" : "#ffffff", stroke: "#e2e8f0", strokeWidth: dark ? 0 : 1, radius: 24 }),
+        el("text", title + " name", x + 36, 248, 248, 34, { text: title, fontSize: 24, fontWeight: 800, fill: fg }),
+        el("text", title + " price", x + 36, 296, 248, 64, { text: price, fontSize: 48, fontWeight: 800, fill: dark ? "#38bdf8" : "#0284c7" }),
+        el("text", title + " features", x + 36, 386, 248, 150, { text: features, fontSize: 18, fill: sub }),
+        el("rect", title + " button", x + 36, 572, 248, 54, { fill: dark ? "#38bdf8" : "#111827", radius: 14 }),
+        el("text", title + " button label", x + 36, 587, 248, 26, { text: "Choose " + title, fontSize: 16, fontWeight: 700, fill: dark ? "#082f49" : "#ffffff" })
+      ];
+    }
+    var els = [
+      el("frame", "Pricing 1200×800", 0, 0, 1200, 800, { fill: "#f8fafc" }),
+      el("text", "Headline", 200, 56, 800, 62, { text: "Simple, honest pricing", fontSize: 48, fontWeight: 800, fill: "#111827" }),
+      el("text", "Subcopy", 300, 130, 600, 34, { text: "Start free. Upgrade when it pays for itself.", fontSize: 20, fill: "#64748b" })
+    ];
+    els = els.concat(card(70, "Starter", "$0", "✓ 3 projects\n✓ Core templates\n✓ JSON + PNG export", false));
+    els = els.concat(card(440, "Pro", "$12/mo", "✓ Unlimited projects\n✓ All templates\n✓ Priority support", true));
+    els = els.concat(card(810, "Team", "$29/mo", "✓ Shared workspace\n✓ Roles & comments\n✓ Admin controls", false));
+    return doc("Pricing cards", "#dfe5ec", els);
+  }
+
   function blank() {
     n = 0;
     return doc("Untitled design", "#e8eaed", [
@@ -107,5 +178,5 @@
     ]);
   }
 
-  window.SKETCHLANE_TEMPLATES = { starter: starter, mobile: mobile, landing: landing, instagram: instagram, blank: blank };
+  window.SKETCHLANE_TEMPLATES = { starter: starter, mobile: mobile, landing: landing, instagram: instagram, youtube: youtube, linkedin: linkedin, pricing: pricing, blank: blank };
 })();

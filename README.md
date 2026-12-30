@@ -43,9 +43,10 @@ Everything here — code, name, interface, templates, preview art, and skills �
 ### Canvas and tools
 
 - Pan and zoom canvas for working at any scale
-- Frame, rectangle, circle, line, and text elements
+- Frame, rectangle, circle, line, text, and **image** elements
+- Add images three ways: the **Image** toolbar button, **drag & drop** onto the canvas, or **paste** (`Ctrl+V`) straight from your clipboard/screenshot tool. Images are stored inside the design JSON as data URLs, so exports stay self-contained; anything larger than 1600px is downscaled on import to keep files and autosave fast
 - Select, drag, and resize with handles
-- Starter design included so the editor is never a blank page
+- Polished starter design included so the editor is never a blank page
 
 ### Layers
 
@@ -67,12 +68,17 @@ Everything here — code, name, interface, templates, preview art, and skills �
 ### Editing
 
 - Duplicate and delete elements
+- **Copy/paste layers** (`Ctrl+C` / `Ctrl+V`) — pastes offset by 24px with a fresh id, works across designs (clipboard is kept locally, and also written to your system clipboard as JSON when the browser allows)
+- **Align tools** — left / centre / right / top / middle / bottom relative to the frame the layer sits in, or the canvas bounds; every align is undoable
 - Undo and redo
 - Autosave to `localStorage`
 - Templates for common starting points:
   - Mobile app screen
   - Landing-page hero
-  - Instagram post
+  - Instagram post (1080×1080)
+  - YouTube thumbnail (1280×720)
+  - LinkedIn banner (1584×396, text clear of the profile photo)
+  - Pricing cards (Starter / Pro / Team)
 
 ### Import and export
 
@@ -115,6 +121,7 @@ Because Sketchlane Studio is plain static files with no build step, it can be pu
 | `T` | Text tool |
 | `F` | Frame tool |
 | `Delete` / `Backspace` | Delete selected element |
+| `Ctrl+C` / `Ctrl+V` | Copy layer / paste layer (or paste an image when no layer is copied) |
 | `Ctrl+D` | Duplicate selected element |
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y` | Redo |
@@ -177,7 +184,7 @@ A Sketchlane design is a single JSON document. This makes designs easy to inspec
 }
 ```
 
-Element types are `frame`, `rect`, `circle`, `line`, and `text`. The full specification — every field, type, and rule — lives in [docs/design-format.md](docs/design-format.md).
+Element types are `frame`, `rect`, `circle`, `line`, `text`, and `image` (image elements carry a `src` data URL). The full specification — every field, type, and rule — lives in [docs/design-format.md](docs/design-format.md).
 
 ## Agent Skills
 
@@ -254,11 +261,11 @@ sketchlane-studio/
 Planned directions, in rough priority order. Nothing here is a promise or a date — issues and pull requests that move these forward are welcome.
 
 - [ ] Multi-select and group/ungroup
-- [ ] Alignment and distribution tools (left, centre, right, spacing)
+- [x] Alignment and distribution tools (left, centre, right, spacing)
 - [ ] Snap guides while dragging and resizing
-- [ ] Image elements with local file import
-- [ ] More templates (presentation slide, YouTube thumbnail, business card)
-- [ ] Copy/paste elements as Sketchlane JSON
+- [x] Image elements with local file import
+- [x] More templates (YouTube thumbnail, LinkedIn banner, pricing cards; presentation slide and business card still open)
+- [x] Copy/paste elements as Sketchlane JSON
 - [ ] Component-like reusable element sets saved locally
 - [ ] Optional PWA install for a true offline app experience
 - [ ] Accessibility pass: full keyboard operation and screen-reader labels

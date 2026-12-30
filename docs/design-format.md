@@ -75,7 +75,7 @@ Every element is an object with the same set of fields. Keeping one uniform shap
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | string | Yes | Unique within the document. Stable across edits where practical, so diffs and agent updates can target an element. Any non-empty string is valid; a readable prefix plus a counter (for example `"text-3"`) is recommended. |
-| `type` | string | Yes | One of `frame`, `rect`, `circle`, `line`, `text`. |
+| `type` | string | Yes | One of `frame`, `rect`, `circle`, `line`, `text`, `image`. |
 | `name` | string | Yes | Layer name shown in the layers panel. |
 | `x` | number | Yes | Left edge of the element's bounding box, in canvas units. May be negative. |
 | `y` | number | Yes | Top edge of the element's bounding box, in canvas units. May be negative. |
@@ -91,6 +91,7 @@ Every element is an object with the same set of fields. Keeping one uniform shap
 | `fontWeight` | number | Yes | Font weight for `text` elements, using standard CSS numeric weights (`400` normal, `600` semibold, `700` bold). Use `400` for other types. |
 | `visible` | boolean | Yes | `false` hides the element on the canvas and in SVG/PNG export, while keeping it in the document and layers panel. |
 | `locked` | boolean | Yes | `true` prevents selecting, moving, resizing, or deleting the element in the editor until it is unlocked. Locking does not affect rendering or export. |
+| `src` | string | Yes (may be `""`) | For `image` elements, the picture as a `data:image/...` URL, embedded so the design file is self-contained. Use `""` for other types. Readers must ignore any `src` that is not a `data:image/` URL — a design must never load remote resources. The editor downscales imports larger than 1600px on the longest side before storing them. |
 
 ### Element types
 
@@ -100,6 +101,7 @@ Every element is an object with the same set of fields. Keeping one uniform shap
 | `rect` | A filled rectangle, optionally with stroke and rounded corners. | The workhorse for cards, buttons, bars, and backgrounds. |
 | `circle` | An ellipse inscribed in the bounding box. | A square bounding box gives a circle; unequal width and height give an ellipse. |
 | `line` | A straight line from the top-left (`x`, `y`) to the bottom-right (`x + width`, `y + height`) of the bounding box, drawn in `stroke` with thickness `strokeWidth`. | Use `width: 0` for a vertical divider and `height: 0` for a horizontal divider. |
+| `image` | The `src` data-URL picture filling the bounding box (cropped to fill, like CSS `object-fit: cover`), clipped to `radius` rounded corners, with optional `stroke` border. | Added in editor 0.3.0 as a compatible addition to format version 1. `fill` is ignored (shown only as a placeholder when `src` is empty). Because the image travels inside the JSON, exported SVG/PNG are self-contained too. |
 | `text` | Plain text laid out inside the bounding box, in `fill` colour at `fontSize` and `fontWeight`. | The bounding box should be wide and tall enough for the content; text that overflows may be clipped in export. Keep lines short and use separate elements for headings, body, and captions. |
 
 ## Complete example
@@ -263,6 +265,7 @@ A writer (the editor, a script, or an AI agent) producing a version 1 document m
 5. Use finite numbers only (no `NaN` or infinity — neither is valid JSON).
 6. Keep `opacity` within `0` to `1`, `strokeWidth` and `radius` at `0` or above, and `fontWeight` to a standard CSS weight.
 7. Use plain text in `text`. Do not embed HTML or scripts; readers treat the value as literal text.
+8. For `image` elements, embed the picture as a `data:image/` URL in `src` (downscale very large images first — the editor caps imports at 1600px). Never reference remote image URLs.
 
 ## Rules for readers
 

@@ -24,6 +24,9 @@
       <option value="mobile">Mobile app screen</option>
       <option value="landing">Landing page hero</option>
       <option value="instagram">Instagram post</option>
+      <option value="youtube">YouTube thumbnail</option>
+      <option value="linkedin">LinkedIn banner</option>
+      <option value="pricing">Pricing cards</option>
       <option value="blank">Blank canvas</option>
     </select>
     <button id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
@@ -47,6 +50,8 @@
     <button data-tool="circle" class="tool" title="Circle / ellipse (O)"><span>●</span>Circle</button>
     <button data-tool="line" class="tool" title="Line (L)"><span>╱</span>Line</button>
     <button data-tool="text" class="tool" title="Text (T)"><span>T</span>Text</button>
+    <button id="btn-image" class="tool tool-action" title="Add image — file, drag &amp; drop, or paste (Ctrl+V). Large images are downscaled to max 1600px."><span>▣</span>Image</button>
+    <input id="file-image" type="file" accept="image/*" hidden>
     <div class="toolbar-foot">
       <button id="btn-zoom-out" title="Zoom out">−</button>
       <span id="zoom-label">100%</span>
@@ -57,7 +62,7 @@
 
   <section id="viewport" aria-label="Design canvas">
     <div id="world"></div>
-    <div id="hint">Drag to draw · Scroll to zoom · Hold Space to pan · Double-click text to edit</div>
+    <div id="hint">Drag to draw · Drop or paste an image · Scroll to zoom · Hold Space to pan · Double-click text to edit</div>
   </section>
 
   <aside id="sidebar">
@@ -100,7 +105,23 @@
             </label>
           </div>
         </div>
+        <div class="align-block">
+          <span class="align-label">Align to frame / canvas</span>
+          <div class="align-grid" role="group" aria-label="Align selected layer">
+            <button data-align="left" title="Align left">⇤ Left</button>
+            <button data-align="center" title="Align horizontal centre">↔ Centre</button>
+            <button data-align="right" title="Align right">Right ⇥</button>
+            <button data-align="top" title="Align top">⤒ Top</button>
+            <button data-align="middle" title="Align vertical middle">↕ Middle</button>
+            <button data-align="bottom" title="Align bottom">Bottom ⤓</button>
+          </div>
+        </div>
+        <div id="image-props" hidden>
+          <p class="prop-note">Image is stored inside the design JSON as a data URL, so exports stay self-contained. Images larger than 1600px are downscaled on import to keep files and autosave fast.</p>
+          <button id="btn-replace-image" class="wide-btn">Replace image…</button>
+        </div>
         <div class="prop-actions">
+          <button id="btn-copy" title="Copy layer (Ctrl+C)">Copy</button>
           <button id="btn-duplicate" title="Duplicate (Ctrl+D)">Duplicate</button>
           <button id="btn-delete" class="danger" title="Delete (Delete)">Delete</button>
         </div>
@@ -112,7 +133,8 @@
     <section class="panel shortcuts">
       <h2>Shortcuts</h2>
       <p><kbd>V</kbd> select · <kbd>F</kbd> frame · <kbd>R</kbd> rect · <kbd>O</kbd> circle · <kbd>T</kbd> text · <kbd>L</kbd> line · <kbd>H</kbd> pan</p>
-      <p><kbd>Ctrl+D</kbd> duplicate · <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> undo/redo · <kbd>Ctrl+S</kbd> export JSON · <kbd>Del</kbd> delete · arrows nudge</p>
+      <p><kbd>Ctrl+C</kbd>/<kbd>Ctrl+V</kbd> copy/paste layer or paste image · <kbd>Ctrl+D</kbd> duplicate</p>
+      <p><kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> undo/redo · <kbd>Ctrl+S</kbd> export JSON · <kbd>Del</kbd> delete · arrows nudge (Shift = 10)</p>
     </section>
   </aside>
 </main>
