@@ -1,17 +1,19 @@
-/* Sketchlane Studio v0.4.0 — local-first design editor.
+/* Sketchlane Studio v0.5.0 — local-first design editor.
    Vanilla JS, no dependencies. Document model = open "sketchlane" JSON format
    (docs/design-format.md), so AI agents and scripts can read/write designs. */
 (function () {
   "use strict";
 
-  var VERSION = "0.4.0";
+  var VERSION = "0.5.0";
   var STORAGE_KEY = "sketchlane-doc-v1";
   var CLIPBOARD_KEY = "sketchlane-clipboard-v1";
   var RECENT_KEY = "sketchlane-recent-colors-v1";
+  var COMPONENTS_KEY = "sketchlane-components-v1";
   var MAX_IMAGE_PX = 1600;
   var PALETTE = ["#0f172a", "#475569", "#94a3b8", "#e2e8f0", "#ffffff", "#0284c7", "#38bdf8",
     "#4f46e5", "#9333ea", "#db2777", "#dc2626", "#f59e0b", "#16a34a", "#0d9488"];
   var layerClipboard = null, pasteCount = 0, replaceImageId = null;
+  var showComments = true, activeCommentId = null;
   var $ = function (id) { return document.getElementById(id); };
   var viewport = $("viewport"), world = $("world"), layersEl = $("layers");
   var statusEl = $("status"), saveStateEl = $("save-state");
@@ -33,10 +35,32 @@
   function selected() { var id = primaryId(); return id ? byId(id) : null; }
   function selEls() { return selectedIds.map(byId).filter(Boolean); }
   function isSelected(id) { return selectedIds.indexOf(id) >= 0; }
-  function setSelection(ids) { selectedIds = ids.filter(function (id) { return byId(id); }); }
-  function toggleSelection(id) {
-    if (isSelected(id)) selectedIds = selectedIds.filter(function (x) { return x !== id; });
-    else selectedIds.push(id);
+  function groupMembers(gid) {
+    return gid ? doc.elements.filter(function (e) { return e.groupId === gid; }) : [];
+  }
+  /* Clicking a grouped layer selects the whole group (Alt-click = one member). */
+  function expandIds(ids) {
+    var out = [], seen = {};
+    ids.forEach(function (id) {
+      var e = byId(id); if (!e) return;
+      var members = e.groupId ? groupMembers(e.groupId) : [e];
+      members.forEach(function (m) { if (!seen[m.id]) { seen[m.id] = true; out.push(m.id); } });
+    });
+    return out;
+  }
+  function setSelection(ids, exact) {
+    selectedIds = (exact ? ids : expandIds(ids)).filter(function (id) { return byId(id); });
+  }
+  function toggleSelection(id, exact) {
+    var ids = exact ? [id] : expandIds([id]);
+    if (ids.every(isSelected)) selectedIds = selectedIds.filter(function (x) { return ids.indexOf(x) < 0; });
+    else ids.forEach(function (x) { if (!isSelected(x)) selectedIds.push(x); });
+  }
+  function groupName(gid) { return (doc.groups && doc.groups[gid]) || "Group"; }
+  function pruneGroups() {
+    Object.keys(doc.groups || {}).forEach(function (gid) {
+      if (!groupMembers(gid).length) delete doc.groups[gid];
+    });
   }
   function setStatus(msg) { statusEl.textContent = msg; }
   function toast(msg) {
@@ -59,6 +83,22 @@
       format: "sketchlane", version: 1,
       name: typeof raw.name === "string" && raw.name ? raw.name : "Untitled design",
       canvas: { background: (raw.canvas && raw.canvas.background) || "#e8ecf2" },
+      groups: (raw.groups && typeof raw.groups === "object" && !Array.isArray(raw.groups))
+        ? Object.keys(raw.groups).reduce(function (acc, k) {
+            if (typeof raw.groups[k] === "string") acc[k] = raw.groups[k];
+            return acc;
+          }, {})
+        : {},
+      comments: Array.isArray(raw.comments) ? raw.comments.filter(function (c) {
+        return c && isFinite(+c.x) && isFinite(+c.y);
+      }).map(function (c) {
+        return {
+          id: c.id || uid(), x: +c.x, y: +c.y,
+          text: typeof c.text === "string" ? c.text : "",
+          resolved: !!c.resolved,
+          createdAt: typeof c.createdAt === "string" ? c.createdAt : ""
+        };
+      }) : [],
       elements: raw.elements.map(function (e) {
         return {
           id: e.id || uid(),
@@ -73,6 +113,7 @@
           fontSize: +e.fontSize || 16, fontWeight: +e.fontWeight || 400,
           textAlign: ["left", "center", "right"].indexOf(e.textAlign) >= 0 ? e.textAlign : "left",
           visible: e.visible !== false, locked: !!e.locked,
+          groupId: typeof e.groupId === "string" ? e.groupId : "",
           src: (typeof e.src === "string" && /^data:image\//.test(e.src)) ? e.src : ""
         };
       })
@@ -135,6 +176,7 @@
     $("zoom-label").textContent = Math.round(view.scale * 100) + "%";
     renderSelection();
     renderFrameLabels();
+    if (doc) renderComments();
   }
 
   function elementNode(e) {
@@ -181,6 +223,7 @@
     viewport.style.backgroundColor = doc.canvas.background;
     world.innerHTML = "";
     doc.elements.forEach(function (e) { if (e.visible) world.appendChild(elementNode(e)); });
+    renderComments();
     $("empty-state").hidden = doc.elements.length > 0;
     renderFrameLabels();
     renderSelection();
@@ -280,6 +323,7 @@
       li.innerHTML =
         '<span class="layer-icon">' + icon(LAYER_ICONS[e.type] || "rect") + "</span>" +
         '<span class="layer-name" title="Double-click to rename"></span>' +
+        (e.groupId ? '<span class="group-chip" title="Grouped — Alt-click selects one member"></span>' : "") +
         '<span class="layer-actions">' +
           '<button data-act="up" title="Bring forward" aria-label="Bring forward">' + icon("up") + "</button>" +
           '<button data-act="down" title="Send backward" aria-label="Send backward">' + icon("down") + "</button>" +
@@ -287,6 +331,7 @@
           '<button data-act="lock" class="act-lock" title="' + (e.locked ? "Unlock layer" : "Lock layer") + '" aria-label="Toggle lock">' + icon(e.locked ? "lock" : "unlock") + "</button>" +
         "</span>";
       li.querySelector(".layer-name").textContent = e.name;
+      if (e.groupId) li.querySelector(".group-chip").textContent = groupName(e.groupId);
       layersEl.appendChild(li);
     });
     if (!shown) {
@@ -304,7 +349,11 @@
     $("selection-info").textContent =
       els.length > 1 ? els.length + " selected" :
       e ? e.type.charAt(0).toUpperCase() + e.type.slice(1) : "";
-    if (els.length > 1) $("multi-count").textContent = els.length;
+    if (els.length > 1) {
+      $("multi-count").textContent = els.length;
+      var sameGroup = els[0].groupId && els.every(function (x) { return x.groupId === els[0].groupId; });
+      $("btn-group-label").textContent = sameGroup ? "Ungroup" : "Group";
+    }
     $("p-canvas-bg").value = toHex(doc.canvas.background);
     $("p-canvas-bg-text").value = doc.canvas.background;
     renderPalette();
@@ -318,6 +367,8 @@
     $("p-radius").value = e.radius;
     $("p-opacity").value = Math.round(e.opacity * 100);
     $("p-opacity-out").textContent = Math.round(e.opacity * 100) + "%";
+    $("group-props").hidden = !e.groupId;
+    if (e.groupId) $("group-name").textContent = "“" + groupName(e.groupId) + "” (" + groupMembers(e.groupId).length + " layers)";
     $("text-props").style.display = e.type === "text" ? "" : "none";
     $("image-props").hidden = e.type !== "image";
     if (e.type === "text") {
@@ -418,7 +469,7 @@
       fill: d.fill, stroke: d.stroke || "#111827", strokeWidth: d.strokeWidth || 0,
       opacity: 1, radius: d.radius || 0, text: d.text || "",
       fontSize: d.fontSize || 16, fontWeight: d.fontWeight || 400, textAlign: "left",
-      visible: true, locked: false, src: ""
+      visible: true, locked: false, groupId: "", src: ""
     };
     doc.elements.push(e);
     setSelection([e.id]);
@@ -430,15 +481,24 @@
     var ids = {};
     els.forEach(function (e) { ids[e.id] = true; });
     doc.elements = doc.elements.filter(function (x) { return !ids[x.id]; });
+    pruneGroups();
     selectedIds = [];
     commit(els.length === 1 ? "Deleted “" + els[0].name + "”." : "Deleted " + els.length + " layers.");
   }
   function duplicateSelected() {
     var els = selEls(); if (!els.length) return;
     pushHistory();
+    var groupMap = {};
     var copies = els.map(function (e) {
       var copy = clone(e);
       copy.id = uid(); copy.name = e.name + " copy"; copy.x += 24; copy.y += 24; copy.locked = false;
+      if (copy.groupId) {
+        if (!groupMap[copy.groupId]) {
+          groupMap[copy.groupId] = "group-" + uid();
+          doc.groups[groupMap[copy.groupId]] = groupName(copy.groupId) + " copy";
+        }
+        copy.groupId = groupMap[copy.groupId];
+      }
       doc.elements.push(copy);
       return copy.id;
     });
@@ -452,6 +512,192 @@
     pushHistory();
     var tmp = doc.elements[i]; doc.elements[i] = doc.elements[j]; doc.elements[j] = tmp;
     commit();
+  }
+
+  /* ---------- groups ---------- */
+  function groupSelected() {
+    var els = selEls();
+    if (els.length < 2) { setStatus("Select at least 2 layers (Shift-click), then Ctrl+G to group them."); return; }
+    if (els[0].groupId && els.every(function (e) { return e.groupId === els[0].groupId; })) { ungroupSelected(); return; }
+    pushHistory();
+    var gid = "group-" + uid();
+    doc.groups[gid] = "Group " + (Object.keys(doc.groups).length + 1);
+    els.forEach(function (e) { e.groupId = gid; });
+    pruneGroups();
+    setSelection(els.map(function (e) { return e.id; }));
+    commit("Grouped " + els.length + " layers as “" + doc.groups[gid] + "” — they now move together. Alt-click picks one member.");
+    toast("Grouped " + els.length + " layers.");
+  }
+  function ungroupSelected() {
+    var els = selEls().filter(function (e) { return e.groupId; });
+    if (!els.length) { setStatus("The selection is not grouped."); return; }
+    pushHistory();
+    var names = [];
+    els.forEach(function (e) { if (names.indexOf(groupName(e.groupId)) < 0) names.push(groupName(e.groupId)); e.groupId = ""; });
+    pruneGroups();
+    commit("Ungrouped “" + names.join("”, “") + "”.");
+    toast("Ungrouped.");
+  }
+
+  /* ---------- comment pins ---------- */
+  function renderComments() {
+    world.querySelectorAll(".comment-pin").forEach(function (n) { n.remove(); });
+    if (!showComments || !doc.comments) return;
+    var size = 26 / view.scale;
+    doc.comments.forEach(function (c, i) {
+      var pin = document.createElement("button");
+      pin.className = "comment-pin" + (c.resolved ? " resolved" : "") + (c.id === activeCommentId ? " active" : "");
+      pin.dataset.commentId = c.id;
+      pin.textContent = c.resolved ? "✓" : String(i + 1);
+      pin.title = c.text || "Comment pin";
+      pin.setAttribute("aria-label", "Comment " + (i + 1) + (c.resolved ? " (resolved)" : "") + ": " + (c.text || "empty"));
+      pin.style.left = c.x + "px"; pin.style.top = c.y + "px";
+      pin.style.width = size + "px"; pin.style.height = size + "px";
+      pin.style.fontSize = (12 / view.scale) + "px";
+      pin.style.borderWidth = (2 / view.scale) + "px";
+      world.appendChild(pin);
+    });
+  }
+  function commentById(id) { return (doc.comments || []).find(function (c) { return c.id === id; }) || null; }
+  function openCommentEditor(c) {
+    activeCommentId = c.id;
+    var idx = doc.comments.indexOf(c);
+    $("comment-editor-title").textContent = "Comment " + (idx + 1) + (c.resolved ? " · resolved" : "");
+    $("comment-text").value = c.text;
+    $("btn-comment-resolve").textContent = c.resolved ? "Reopen" : "Resolve";
+    var ed = $("comment-editor"), r = viewport.getBoundingClientRect();
+    ed.hidden = false;
+    var sx = view.x + c.x * view.scale, sy = view.y + c.y * view.scale;
+    ed.style.left = Math.max(12, Math.min(sx + 16, r.width - 312)) + "px";
+    ed.style.top = Math.max(12, Math.min(sy - 10, r.height - 230)) + "px";
+    renderComments();
+    $("comment-text").focus();
+  }
+  function closeCommentEditor() {
+    /* an untouched empty pin is clutter — drop it */
+    var c = commentById(activeCommentId);
+    if (c && !c.text && !$("comment-text").value.trim()) {
+      doc.comments = doc.comments.filter(function (x) { return x.id !== c.id; });
+      autosave();
+    }
+    activeCommentId = null;
+    $("comment-editor").hidden = true;
+    renderComments();
+  }
+  function addCommentAt(p) {
+    pushHistory();
+    var c = { id: "comment-" + uid(), x: Math.round(p.x), y: Math.round(p.y), text: "", resolved: false, createdAt: new Date().toISOString() };
+    doc.comments.push(c);
+    commit();
+    openCommentEditor(c);
+    setStatus("Comment pin placed — type the note and Save. Pins are saved in the design JSON, not in image exports.");
+  }
+
+  /* ---------- components (reusable selections, stored locally) ---------- */
+  function loadComponents() {
+    try {
+      var list = JSON.parse(localStorage.getItem(COMPONENTS_KEY) || "[]");
+      return Array.isArray(list) ? list.filter(function (c) { return c && Array.isArray(c.elements) && c.elements.length; }) : [];
+    } catch (err) { return []; }
+  }
+  function storeComponents(list) {
+    try { localStorage.setItem(COMPONENTS_KEY, JSON.stringify(list)); return true; }
+    catch (err) { setStatus("Browser storage is full — the component could not be saved (large images?)."); return false; }
+  }
+  function saveComponent(name) {
+    var els = selEls();
+    if (!els.length) { setStatus("Select one or more layers first, then save them as a component."); return false; }
+    var b = selectionBounds(els);
+    var elements = els.map(function (e) {
+      var copy = clone(e);
+      copy.x -= b.x; copy.y -= b.y; copy.locked = false;
+      return copy;
+    });
+    var comp = {
+      id: "comp-" + uid(),
+      name: (name || "").trim() || (els.length === 1 ? els[0].name : "Component"),
+      width: Math.round(b.width), height: Math.round(b.height),
+      elements: elements, createdAt: new Date().toISOString()
+    };
+    var list = loadComponents();
+    list.unshift(comp);
+    if (!storeComponents(list)) return false;
+    setStatus("Saved component “" + comp.name + "” (" + els.length + " layer" + (els.length === 1 ? "" : "s") + ") to this browser's library.");
+    toast("Component saved — insert it from Components.");
+    return true;
+  }
+  function insertComponent(comp) {
+    pushHistory();
+    var c = viewportCentre();
+    var gid = comp.elements.length > 1 ? "group-" + uid() : "";
+    if (gid) doc.groups[gid] = comp.name;
+    var ids = normalize({ elements: clone(comp.elements) }).elements.map(function (copy) {
+      copy.id = uid(); copy.locked = false; copy.visible = true;
+      copy.x += Math.round(c.x - comp.width / 2);
+      copy.y += Math.round(c.y - comp.height / 2);
+      copy.groupId = gid;
+      doc.elements.push(copy);
+      return copy.id;
+    });
+    setSelection(ids);
+    commit("Inserted component “" + comp.name + "” — ordinary editable layers" + (gid ? ", grouped so they move together (Ctrl+Shift+G ungroups)." : "."));
+    toast("Component inserted.");
+  }
+  function buildComponentLibrary() {
+    var grid = $("component-grid"), list = loadComponents();
+    grid.innerHTML = "";
+    var els = selEls();
+    $("btn-component-save").disabled = !els.length;
+    $("component-save-hint").textContent = els.length
+      ? els.length + " layer" + (els.length === 1 ? "" : "s") + " selected — saving stores a copy in this browser, reusable in every design."
+      : "Nothing selected. Select layers on the canvas (Shift-click for several), then save them here as a reusable component.";
+    if (!list.length) {
+      grid.innerHTML = '<div class="component-empty">No components yet.<br>Select a button, card or row you reuse, name it above, and save it — it will be here in every design.</div>';
+      return;
+    }
+    list.forEach(function (comp) {
+      var card = document.createElement("div");
+      card.className = "component-card";
+      var preview = document.createElement("div");
+      preview.className = "component-preview";
+      var mini = document.createElement("div");
+      mini.className = "mini";
+      mini.style.width = comp.width + "px"; mini.style.height = comp.height + "px";
+      var s = Math.min(226 / Math.max(1, comp.width), 106 / Math.max(1, comp.height), 1.6);
+      mini.style.left = "50%"; mini.style.top = "50%";
+      mini.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+      normalize({ elements: clone(comp.elements) }).elements.forEach(function (e) {
+        if (!e.visible) return;
+        var node = elementNode(e);
+        node.style.boxShadow = "none"; node.style.pointerEvents = "none";
+        mini.appendChild(node);
+      });
+      preview.appendChild(mini);
+      var meta = document.createElement("div");
+      meta.className = "component-meta";
+      meta.innerHTML = "<strong></strong><span></span>" +
+        '<div class="component-actions"><button class="btn btn-primary" data-comp-insert>Insert</button>' +
+        '<button class="btn btn-danger-quiet" data-comp-delete>Delete</button></div>';
+      meta.querySelector("strong").textContent = comp.name;
+      meta.querySelector("span").textContent = comp.elements.length + " layer" + (comp.elements.length === 1 ? "" : "s") +
+        " · " + comp.width + "×" + comp.height;
+      meta.querySelector("[data-comp-insert]").addEventListener("click", function () {
+        insertComponent(comp); closeModals();
+      });
+      meta.querySelector("[data-comp-delete]").addEventListener("click", function () {
+        storeComponents(loadComponents().filter(function (x) { return x.id !== comp.id; }));
+        buildComponentLibrary();
+        setStatus("Deleted component “" + comp.name + "” from this browser's library.");
+      });
+      card.appendChild(preview); card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+  function openComponents(suggestName) {
+    if (suggestName) $("component-name").value = suggestName;
+    buildComponentLibrary();
+    openModal("components-modal");
+    if (selEls().length) $("component-name").focus();
   }
 
   /* ---------- images ---------- */
@@ -507,8 +753,10 @@
   function copySelected() {
     var els = selEls();
     if (!els.length) { setStatus("Select a layer first, then Ctrl+C."); return false; }
-    layerClipboard = clone(els); pasteCount = 0;
-    var payload = JSON.stringify({ format: "sketchlane-element", version: 1, elements: els });
+    var groups = {};
+    els.forEach(function (e) { if (e.groupId) groups[e.groupId] = groupName(e.groupId); });
+    layerClipboard = { elements: clone(els), groups: groups }; pasteCount = 0;
+    var payload = JSON.stringify({ format: "sketchlane-element", version: 1, elements: els, groups: groups });
     try { localStorage.setItem(CLIPBOARD_KEY, payload); } catch (err) { /* image layers may exceed quota */ }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(payload).catch(function () { /* internal clipboard still works */ });
@@ -519,22 +767,31 @@
     return true;
   }
   function readLayerClipboard() {
-    if (layerClipboard && layerClipboard.length) return layerClipboard;
+    if (layerClipboard && layerClipboard.elements && layerClipboard.elements.length) return layerClipboard;
     try {
       var raw = JSON.parse(localStorage.getItem(CLIPBOARD_KEY) || "null");
       if (raw && raw.format === "sketchlane-element") {
-        if (Array.isArray(raw.elements) && raw.elements.length) return raw.elements;
-        if (raw.element) return [raw.element]; // v0.3 clipboard
+        if (Array.isArray(raw.elements) && raw.elements.length)
+          return { elements: raw.elements, groups: raw.groups || {} };
+        if (raw.element) return { elements: [raw.element], groups: {} }; // v0.3 clipboard
       }
     } catch (err) { /* ignore */ }
     return null;
   }
   function pasteLayer() {
-    var srcEls = readLayerClipboard(); if (!srcEls) return false;
+    var clip = readLayerClipboard(); if (!clip) return false;
     pushHistory();
     pasteCount += 1;
-    var pasted = normalize({ elements: clone(srcEls) }).elements.map(function (copy) {
+    var groupMap = {};
+    var pasted = normalize({ elements: clone(clip.elements) }).elements.map(function (copy) {
       copy.id = uid(); copy.locked = false; copy.visible = true;
+      if (copy.groupId) {
+        if (!groupMap[copy.groupId]) {
+          groupMap[copy.groupId] = "group-" + uid();
+          doc.groups[groupMap[copy.groupId]] = clip.groups[copy.groupId] || "Group";
+        }
+        copy.groupId = groupMap[copy.groupId];
+      }
       copy.x += 24 * pasteCount; copy.y += 24 * pasteCount;
       doc.elements.push(copy);
       return copy.id;
@@ -625,10 +882,18 @@
   /* ---------- pointer interaction ---------- */
   viewport.addEventListener("pointerdown", function (ev) {
     if (document.body.classList.contains("presenting")) return;
+    if (ev.target.closest && ev.target.closest("#comment-editor")) return;
     viewport.setPointerCapture(ev.pointerId);
     var start = toWorld(ev.clientX, ev.clientY);
     var handle = ev.target.closest ? ev.target.closest(".handle") : null;
     var elNode = ev.target.closest ? ev.target.closest(".el") : null;
+    var pin = ev.target.closest ? ev.target.closest(".comment-pin") : null;
+    if (pin) {
+      var pc = commentById(pin.dataset.commentId);
+      if (pc) openCommentEditor(pc);
+      return;
+    }
+    if (tool === "comment" && ev.button === 0) { addCommentAt(start); return; }
 
     if (spaceDown || tool === "hand" || ev.button === 1) {
       drag = { kind: "pan", startX: ev.clientX, startY: ev.clientY, viewX: view.x, viewY: view.y };
@@ -651,12 +916,13 @@
       var e = byId(elNode.dataset.id);
       if (e && !e.locked) {
         if (ev.shiftKey) {
-          toggleSelection(e.id);
+          toggleSelection(e.id, ev.altKey);
           renderAll();
           setStatus(selEls().length + " layers selected.");
           return;
         }
-        if (!isSelected(e.id)) setSelection([e.id]);
+        if (ev.altKey) setSelection([e.id], true);
+        else if (!isSelected(e.id)) setSelection([e.id]);
         var orig = {};
         selEls().forEach(function (s) { orig[s.id] = { x: s.x, y: s.y }; });
         drag = { kind: "move", start: start, orig: orig, origBounds: selectionBounds(selEls()), pushed: false };
@@ -783,6 +1049,7 @@
     });
     viewport.classList.toggle("tool-hand", next === "hand");
     viewport.classList.toggle("drawing", ["frame", "rect", "circle", "line", "text"].indexOf(next) >= 0);
+    viewport.classList.toggle("commenting", next === "comment");
   }
   document.querySelectorAll(".tool[data-tool]").forEach(function (b) {
     b.addEventListener("click", function () { setTool(b.dataset.tool); });
@@ -800,6 +1067,58 @@
   $("btn-copy").addEventListener("click", copySelected);
   $("btn-dist-h").addEventListener("click", function () { distribute("h"); });
   $("btn-dist-v").addEventListener("click", function () { distribute("v"); });
+  $("btn-group").addEventListener("click", groupSelected);
+  $("btn-ungroup").addEventListener("click", ungroupSelected);
+  $("btn-components").addEventListener("click", function () { openComponents(); });
+  $("btn-save-component-multi").addEventListener("click", function () {
+    var els = selEls();
+    openComponents(els.length && els[0].groupId ? groupName(els[0].groupId) : "");
+  });
+  $("btn-save-component-single").addEventListener("click", function () {
+    var e = selected(); openComponents(e ? e.name : "");
+  });
+  $("btn-component-save").addEventListener("click", function () {
+    if (saveComponent($("component-name").value)) { $("component-name").value = ""; buildComponentLibrary(); }
+  });
+  $("component-name").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") $("btn-component-save").click();
+    ev.stopPropagation();
+  });
+  $("btn-toggle-comments").addEventListener("click", function () {
+    showComments = !showComments;
+    this.classList.toggle("active", showComments);
+    this.setAttribute("aria-pressed", String(showComments));
+    if (!showComments) closeCommentEditor();
+    renderComments();
+    setStatus(showComments ? "Comment pins shown (" + doc.comments.length + ")." : "Comment pins hidden — they are still saved in the design.");
+  });
+  $("btn-comment-close").addEventListener("click", closeCommentEditor);
+  $("btn-comment-save").addEventListener("click", function () {
+    var c = commentById(activeCommentId); if (!c) return;
+    var text = $("comment-text").value.trim();
+    if (!text) { setStatus("Type a note first, or Delete the pin."); return; }
+    if (text !== c.text) { pushHistory(); c.text = text; }
+    activeCommentId = null; $("comment-editor").hidden = true;
+    commit("Comment saved on the canvas — it travels with the design JSON.");
+    toast("Comment saved.");
+  });
+  $("btn-comment-resolve").addEventListener("click", function () {
+    var c = commentById(activeCommentId); if (!c) return;
+    var text = $("comment-text").value.trim();
+    pushHistory();
+    if (text) c.text = text;
+    c.resolved = !c.resolved;
+    var wasResolved = c.resolved;
+    activeCommentId = null; $("comment-editor").hidden = true;
+    commit(wasResolved ? "Comment resolved." : "Comment reopened.");
+  });
+  $("btn-comment-delete").addEventListener("click", function () {
+    var c = commentById(activeCommentId); if (!c) return;
+    pushHistory();
+    doc.comments = doc.comments.filter(function (x) { return x.id !== c.id; });
+    activeCommentId = null; $("comment-editor").hidden = true;
+    commit("Comment pin deleted.");
+  });
   document.querySelectorAll("[data-align]").forEach(function (b) {
     b.addEventListener("click", function () { alignSelected(b.dataset.align); });
   });
@@ -863,6 +1182,8 @@
     closeExportMenu();
     if (btn.dataset.export === "png") exportPNG(+btn.dataset.scale || 2);
     else if (btn.dataset.export === "svg") exportSVG();
+    else if (btn.dataset.export === "pdf") exportPDF();
+    else if (btn.dataset.export === "tokens") exportTokens();
     else exportJSON();
   });
 
@@ -929,6 +1250,7 @@
   function closeModals() {
     $("templates-modal").hidden = true;
     $("shortcuts-modal").hidden = true;
+    $("components-modal").hidden = true;
   }
   $("btn-templates").addEventListener("click", function () { buildTemplateGallery(); openModal("templates-modal"); });
   $("btn-empty-templates").addEventListener("click", function () { buildTemplateGallery(); openModal("templates-modal"); });
@@ -954,8 +1276,8 @@
       else if (act === "lock") { pushHistory(); e.locked = !e.locked; commit(e.locked ? "Layer locked." : "Layer unlocked."); }
       return;
     }
-    if (ev.shiftKey) toggleSelection(id);
-    else setSelection([id]);
+    if (ev.shiftKey) toggleSelection(id, ev.altKey);
+    else setSelection([id], ev.altKey);
     renderAll();
   });
   layersEl.addEventListener("dblclick", function (ev) {
@@ -1109,6 +1431,100 @@
     img.onerror = function () { URL.revokeObjectURL(url); setStatus("PNG export failed in this browser — SVG export still works."); };
     img.src = url;
   }
+  /* PDF: the design rendered once, embedded as a JPEG page — no libraries.
+     Page size matches the design bounds (points = canvas units). */
+  function exportPDF() {
+    var b = bounds(), pad = 24;
+    var pageW = Math.round(b.width + pad * 2), pageH = Math.round(b.height + pad * 2);
+    var img = new Image();
+    var url = URL.createObjectURL(new Blob([toSVG()], { type: "image/svg+xml;charset=utf-8" }));
+    img.onload = function () {
+      var scale = Math.min(2, 4000 / Math.max(pageW, pageH));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(pageW * scale); canvas.height = Math.round(pageH * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = doc.canvas.background; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      var jpeg = atob(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+      var jpegBytes = new Uint8Array(jpeg.length);
+      for (var i = 0; i < jpeg.length; i++) jpegBytes[i] = jpeg.charCodeAt(i);
+      var enc = new TextEncoder();
+      var content = "q " + pageW + " 0 0 " + pageH + " 0 0 cm /Im0 Do Q";
+      var objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] " +
+          "/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",
+        null, /* image stream */
+        null  /* content stream */
+      ];
+      var parts = [], offsets = [], length = 0;
+      function push(bytes) { parts.push(bytes); length += bytes.length; }
+      push(enc.encode("%PDF-1.4\n% Sketchlane Studio — " + fileBase() + "\n"));
+      objects.forEach(function (body, idx) {
+        offsets[idx] = length;
+        if (idx === 3) {
+          push(enc.encode("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + canvas.width +
+            " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 " +
+            "/Filter /DCTDecode /Length " + jpegBytes.length + " >>\nstream\n"));
+          push(jpegBytes);
+          push(enc.encode("\nendstream\nendobj\n"));
+        } else if (idx === 4) {
+          push(enc.encode("5 0 obj\n<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream\nendobj\n"));
+        } else {
+          push(enc.encode((idx + 1) + " 0 obj\n" + body + "\nendobj\n"));
+        }
+      });
+      var xrefAt = length;
+      var xref = "xref\n0 6\n0000000000 65535 f \n";
+      offsets.forEach(function (off) { xref += String(off).padStart(10, "0") + " 00000 n \n"; });
+      xref += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefAt + "\n%%EOF\n";
+      push(enc.encode(xref));
+      download(fileBase() + ".pdf", new Blob(parts, { type: "application/pdf" }));
+      setStatus("Exported PDF (" + pageW + "×" + pageH + "pt page) — comment pins are not included.");
+      toast("PDF exported.");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); setStatus("PDF export failed in this browser — PNG/SVG export still works."); };
+    img.src = url;
+  }
+
+  /* CSS design tokens: the colours, type sizes and radii this design uses. */
+  function cssTokens() {
+    var colorCount = {}, fontSizes = {}, radii = {}, weights = {};
+    function addColor(c) {
+      if (/^#[0-9a-f]{3,8}$/i.test(c || "")) {
+        var k = c.toLowerCase(); colorCount[k] = (colorCount[k] || 0) + 1;
+      }
+    }
+    doc.elements.filter(function (e) { return e.visible; }).forEach(function (e) {
+      addColor(e.fill);
+      if (e.strokeWidth > 0) addColor(e.stroke);
+      if (e.type === "text") { fontSizes[e.fontSize] = true; weights[e.fontWeight] = true; }
+      if (e.radius > 0) radii[e.radius] = true;
+    });
+    var colors = Object.keys(colorCount).sort(function (a, b2) { return colorCount[b2] - colorCount[a]; });
+    var lines = [
+      "/* Design tokens exported from Sketchlane Studio — " + doc.name + " */",
+      "/* Colours are ordered by how often the design uses them. */",
+      ":root {",
+      "  --color-canvas: " + doc.canvas.background + ";"
+    ];
+    colors.forEach(function (c, i) { lines.push("  --color-" + (i + 1) + ": " + c + "; /* used " + colorCount[c] + "× */"); });
+    Object.keys(fontSizes).map(Number).sort(function (a, b2) { return a - b2; })
+      .forEach(function (v, i) { lines.push("  --font-size-" + (i + 1) + ": " + v + "px;"); });
+    Object.keys(weights).map(Number).sort(function (a, b2) { return a - b2; })
+      .forEach(function (v, i) { lines.push("  --font-weight-" + (i + 1) + ": " + v + ";"); });
+    Object.keys(radii).map(Number).sort(function (a, b2) { return a - b2; })
+      .forEach(function (v, i) { lines.push("  --radius-" + (i + 1) + ": " + v + "px;"); });
+    lines.push("}", "", ".sketchlane-canvas { background: var(--color-canvas); }", "");
+    return lines.join("\n");
+  }
+  function exportTokens() {
+    download(fileBase() + "-tokens.css", new Blob([cssTokens()], { type: "text/css" }));
+    setStatus("Exported CSS design tokens — colours, font sizes/weights and radii this design actually uses.");
+    toast("CSS tokens exported.");
+  }
   $("btn-import").addEventListener("click", function () { $("file-import").click(); });
   $("file-import").addEventListener("change", function (ev) {
     var file = ev.target.files[0];
@@ -1130,7 +1546,8 @@
     var tag = (ev.target.tagName || "").toLowerCase();
     var typing = tag === "input" || tag === "textarea" || tag === "select" || ev.target.isContentEditable;
     if (ev.key === "Escape") {
-      if (!$("templates-modal").hidden || !$("shortcuts-modal").hidden) { closeModals(); return; }
+      if (!$("comment-editor").hidden) { closeCommentEditor(); return; }
+      if (!$("templates-modal").hidden || !$("shortcuts-modal").hidden || !$("components-modal").hidden) { closeModals(); return; }
       if (!exportMenu.hidden) { closeExportMenu(); return; }
       if (document.body.classList.contains("presenting")) { setPresenting(false); return; }
       if (!typing && selectedIds.length) { selectedIds = []; renderAll(); }
@@ -1142,6 +1559,10 @@
     var key = ev.key.toLowerCase();
     if ((ev.ctrlKey || ev.metaKey) && key === "z" && !ev.shiftKey) { ev.preventDefault(); undo(); }
     else if ((ev.ctrlKey || ev.metaKey) && (key === "y" || (key === "z" && ev.shiftKey))) { ev.preventDefault(); redo(); }
+    else if ((ev.ctrlKey || ev.metaKey) && key === "g") {
+      ev.preventDefault();
+      if (ev.shiftKey) ungroupSelected(); else groupSelected();
+    }
     else if ((ev.ctrlKey || ev.metaKey) && key === "d") { ev.preventDefault(); duplicateSelected(); }
     else if ((ev.ctrlKey || ev.metaKey) && key === "c") { if (selEls().length) { ev.preventDefault(); copySelected(); } }
     else if ((ev.ctrlKey || ev.metaKey) && key === "a") {
@@ -1158,6 +1579,7 @@
     else if (key === "o") setTool("circle");
     else if (key === "l") setTool("line");
     else if (key === "t") setTool("text");
+    else if (key === "c" && !ev.ctrlKey && !ev.metaKey) setTool("comment");
     else if (key === "p") setPresenting(!document.body.classList.contains("presenting"));
     else if (ev.key === "?") { openModal("shortcuts-modal"); }
     else if (ev.key === "!" || (ev.shiftKey && ev.key === "1")) fitToScreen();
@@ -1190,7 +1612,7 @@
     loadDocument(restored, "Welcome back — restored your autosaved design from this browser.");
   } else {
     loadDocument(window.SKETCHLANE_TEMPLATES.starter(),
-      "Starter design loaded. Shift-click for multi-select, drag to snap, press P to present.");
+      "Starter design loaded. Shift-click multi-selects, Ctrl+G groups, C drops a comment pin, P presents.");
   }
   syncHistoryButtons();
 
@@ -1199,6 +1621,11 @@
     version: VERSION,
     getDocument: function () { return clone(doc); },
     loadTemplate: loadTemplate,
-    getSelection: function () { return selectedIds.slice(); }
+    getSelection: function () { return selectedIds.slice(); },
+    groupSelected: groupSelected,
+    ungroupSelected: ungroupSelected,
+    getComments: function () { return clone(doc.comments || []); },
+    listComponents: function () { return loadComponents().map(function (c) { return c.name; }); },
+    cssTokens: cssTokens
   };
 })();

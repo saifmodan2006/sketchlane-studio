@@ -10,6 +10,51 @@ The format is based on the Keep a Changelog approach: changes are grouped under 
 
 - Nothing yet. Add a short entry here with your pull request.
 
+## [0.5.0] - 2026-12-31
+
+Closing the everyday gaps against subscription design tools — groups,
+comment pins, reusable components, and developer-friendly export — while
+staying local-first, account-free, and dependency-free. The README now tells
+the project's story plainly: why it exists, what Figma Professional costs
+(verified on Figma's official page), where Figma is still stronger, and that
+the project was built by Saif Modan with disclosed AI assistance (Muse).
+
+### Added
+
+- **Group / ungroup layers** (`Ctrl+G` / `Ctrl+Shift+G`, or the Properties
+  panel). Grouped layers move together, show a group chip in the Layers
+  panel, and clicking any member selects the whole group (`Alt`-click picks
+  one member). Groups survive duplicate, copy/paste (including across
+  designs), autosave, undo/redo, and JSON export via a `groupId` element
+  field plus a top-level `groups` name map.
+- **Comment pins** (`C` tool): numbered pins anywhere on the canvas with an
+  inline editor — add, edit, resolve/reopen, delete, and show/hide all pins
+  from the tool rail. Pins are stored in the design JSON (`comments` array)
+  and never appear in PNG/SVG/PDF exports or presentation mode.
+- **Components**: save any selection to a local component library (live
+  previews, name, layer count, size), persisted in `localStorage` across
+  designs, and insert copies into any design as ordinary editable layers,
+  grouped so they move together. Delete from the same library dialog.
+- **PDF export** — one page sized to the design, generated locally with no
+  libraries, for sharing and print.
+- **CSS design-token export** — the colours (ordered by usage), font
+  sizes/weights, and corner radii the design actually uses, as `:root`
+  custom properties in a `.css` file for developer handoff.
+- `tests/validate-version.mjs` — version strings must agree across
+  `js/app.js`, `index.html`, `README.md`, and this changelog.
+
+### Changed
+
+- README: live-demo link up top, the project's grudge in the builder's own
+  words, an honest Sketchlane-vs-Figma-Professional comparison (including
+  where Figma is stronger), the verified Figma price with source and date,
+  and an explicit AI-assistance disclosure.
+- `docs/design-format.md` documents `groupId`, `groups`, and `comments` as
+  compatible additions to format version 1.
+- Mobile: the tool rail scrolls horizontally instead of overflowing, and
+  the Components header button hides on small screens (components stay
+  reachable from Properties).
+
 ## [0.4.0] - 2026-12-30
 
 The design overhaul: the editor chrome is rebuilt as a calm, light, pro-style

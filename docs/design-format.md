@@ -22,6 +22,8 @@ The Sketchlane format is the open JSON format used by Sketchlane Studio. A desig
   "canvas": {
     "background": "#0f172a"
   },
+  "groups": {},
+  "comments": [],
   "elements": []
 }
 ```
@@ -35,6 +37,8 @@ The Sketchlane format is the open JSON format used by Sketchlane Studio. A desig
 | `name` | string | Yes | Human-readable design name, shown in the editor and used as a default export filename. |
 | `canvas` | object | Yes | Canvas settings. See below. |
 | `elements` | array | Yes | Ordered list of elements. Later elements render on top of earlier ones (painter's order), matching the layers panel from bottom to top. |
+| `groups` | object | No | Map of group id to group name, e.g. `{"group-1": "Primary button"}` (added in editor v0.5.0). Elements join a group via their `groupId`. Older files without it have no groups. |
+| `comments` | array | No | Comment pins (added in editor v0.5.0). Each pin is `{"id", "x", "y", "text", "resolved", "createdAt"}` in canvas coordinates. Pins are notes, not design: renderers must not draw them into PNG/SVG/PDF exports. Older files without it have no pins. |
 
 ### Canvas fields
 
@@ -91,6 +95,7 @@ Every element is an object with the same set of fields. Keeping one uniform shap
 | `fontSize` | number | Yes | Font size in canvas units for `text` elements. Use a sensible default such as `16` for other types. |
 | `fontWeight` | number | Yes | Font weight for `text` elements, using standard CSS numeric weights (`400` normal, `600` semibold, `700` bold). Use `400` for other types. |
 | `textAlign` | string | No | `left`, `center`, or `right` for `text` elements (added in editor v0.4.0; older files without it render as `left`). |
+| `groupId` | string | No | Id of the group this element belongs to, or `""` for none (added in editor v0.5.0). Grouped elements select and move together in the editor; rendering and export are unaffected. The group's display name lives in the top-level `groups` map. |
 | `visible` | boolean | Yes | `false` hides the element on the canvas and in SVG/PNG export, while keeping it in the document and layers panel. |
 | `locked` | boolean | Yes | `true` prevents selecting, moving, resizing, or deleting the element in the editor until it is unlocked. Locking does not affect rendering or export. |
 | `src` | string | Yes (may be `""`) | For `image` elements, the picture as a `data:image/...` URL, embedded so the design file is self-contained. Use `""` for other types. Readers must ignore any `src` that is not a `data:image/` URL — a design must never load remote resources. The editor downscales imports larger than 1600px on the longest side before storing them. |
